@@ -3,195 +3,240 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#07111b">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2307111b'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%237df4d0' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%237df4d0'/%3E%3C/svg%3E">
-    <meta name="description" content="Unus Mundus is a 9D simulation sandbox and reproducible benchmark for exploring grounding, coherence, and drift in intelligent systems.">
-    <meta property="og:title" content="Unus Mundus — A Theory of Self in Motion">
-    <meta property="og:description" content="A 9D simulation sandbox for exploring grounding, coherence, and drift in intelligent systems.">
-    <meta property="og:type" content="website">
-    <title>Unus Mundus — A Theory of Self in Motion</title>
+    <meta name="theme-color" content="#070b14">
+    <meta name="description" content="Unus Mundus is an open-source 9D simulation sandbox and reproducible benchmark toolkit exploring grounding, coherence, and drift in intelligent systems.">
+    <title>Unus Mundus — Open-Source 9D Simulation Sandbox</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%235eead4' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23818cf8'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <div class="ambient ambient-one" aria-hidden="true"></div>
-    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <canvas id="science-grid" aria-hidden="true"></canvas>
 
     <header class="site-header">
-      <a class="brand" href="#top" aria-label="Unus Mundus, home">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span>UNUS <b>MUNDUS</b></span>
-      </a>
+      <a class="brand" href="#overview">Unus Mundus</a>
       <nav aria-label="Main navigation">
-        <a href="#framework">Framework</a>
-        <a href="#inquiry">Inquiry</a>
-        <a class="nav-link" href="https://github.com/brikintner7-hash/unus-mundus-sim" target="_blank" rel="noreferrer">Explore the project <span aria-hidden="true">↗</span></a>
+        <a href="#overview">Overview</a>
+        <a href="#companion">Bridge of Meaning</a>
+        <a href="#chat">Ask / Chat</a>
+        <a href="#feedback">What Did You Think?</a>
+        <a href="#support">Support</a>
       </nav>
     </header>
 
-    <main id="main">
-      <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> A working theory of self</p>
-          <h1 id="hero-title">The self is<br>not static.<br>It is <em>in motion.</em></h1>
-          <p class="hero-intro">Unus Mundus explores a 9D model of self: four dimensions of spacetime, four psychical dimensions, and a ninth dimension of meaning.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#framework">Enter the framework <span aria-hidden="true">↓</span></a>
-            <a class="button button-quiet" href="https://github.com/brikintner7-hash/unus-mundus-sim" target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
-          </div>
-          <p class="hero-note">An open, evolving project. A space for testing ideas—not a finished map of the mind.</p>
-        </div>
-
-        <div class="field-visual">
-          <div class="visual-label visual-label-top"><span>01</span> SYSTEM / IN MOTION</div>
-          <svg class="field-svg" viewBox="0 0 640 640" role="img" aria-labelledby="field-title field-desc" xmlns="http://www.w3.org/2000/svg">
-            <title id="field-title">A changing field of connected points</title>
-            <desc id="field-desc">An abstract, nine-point network with orbital paths illustrates a system changing over time. The drawing is conceptual, not a diagram of specific dimensions.</desc>
-            <defs>
-              <radialGradient id="core-glow">
-                <stop offset="0" stop-color="#7df4d0" stop-opacity=".36"/>
-                <stop offset="1" stop-color="#7df4d0" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="orbit-gradient" x1="120" y1="110" x2="525" y2="530" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#7df4d0" stop-opacity=".72"/>
-                <stop offset="1" stop-color="#78a9ff" stop-opacity=".12"/>
-              </linearGradient>
-            </defs>
-            <circle class="visual-glow" cx="320" cy="320" r="205" fill="url(#core-glow)"/>
-            <circle class="orbit orbit-one" cx="320" cy="320" r="218"/>
-            <ellipse class="orbit orbit-two" cx="320" cy="320" rx="265" ry="118" transform="rotate(-35 320 320)"/>
-            <ellipse class="orbit orbit-three" cx="320" cy="320" rx="255" ry="142" transform="rotate(52 320 320)"/>
-            <path class="field-path" d="M142 257 241 166 345 208 462 142M142 257 193 378 304 328 419 411 499 319M193 378 202 492 319 548 419 411M241 166 304 328 345 208 419 411 462 142M304 328 319 548"/>
-            <path class="field-path field-path-dim" d="M142 257 319 548M241 166 499 319M202 492 419 411M193 378 462 142"/>
-            <circle class="node node-bright" cx="142" cy="257" r="6"/>
-            <circle class="node node-soft" cx="241" cy="166" r="5"/>
-            <circle class="node node-bright" cx="345" cy="208" r="7"/>
-            <circle class="node node-soft" cx="462" cy="142" r="5"/>
-            <circle class="node node-core" cx="304" cy="328" r="10"/>
-            <circle class="node node-soft" cx="193" cy="378" r="5"/>
-            <circle class="node node-bright" cx="419" cy="411" r="7"/>
-            <circle class="node node-soft" cx="499" cy="319" r="5"/>
-            <circle class="node node-bright" cx="202" cy="492" r="6"/>
-            <circle class="node node-soft" cx="319" cy="548" r="5"/>
-            <circle class="pulse-ring" cx="304" cy="328" r="22"/>
-          </svg>
-          <div class="visual-label visual-label-bottom"><span>4 + 4 + 1</span> DIMENSIONS / ONE FIELD</div>
-          <span class="coordinate coordinate-a" aria-hidden="true">x <i>0.38</i></span>
-          <span class="coordinate coordinate-b" aria-hidden="true">t <i>→</i></span>
-          <span class="visual-crosshair" aria-hidden="true">+</span>
-        </div>
-        <div class="hero-index" aria-hidden="true">A SIMULATION SANDBOX <span>·</span> A REPRODUCIBLE BENCHMARK</div>
-      </section>
-
-      <section class="framework section-wrap" id="framework" aria-labelledby="framework-title">
-        <div class="section-topline">
-          <p class="eyebrow">01 / The framework</p>
-          <span class="section-aside">A 4 + 4 + 1 model</span>
-        </div>
-        <div class="framework-intro">
-          <h2 id="framework-title">Nine dimensions.<br><em>One lived world.</em></h2>
-          <p>The model brings spacetime, psychical experience, and semantic meaning into one nine-dimensional framework. Each group offers a different lens on how a self takes shape and changes.</p>
-        </div>
-        <div class="dimension-map" aria-label="The model's 4 plus 4 plus 1 dimensional structure">
-          <article class="dimension-group dimension-spacetime">
-            <div class="dimension-top"><span class="dimension-range">x1 — x4</span><span class="dimension-count">FOUR DIMENSIONS</span></div>
-            <h3>Spacetime</h3>
-            <p>The spacetime dimensions situate experience in a shared world.</p>
-            <div class="dimension-visual" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-          </article>
-          <article class="dimension-group dimension-psychical">
-            <div class="dimension-top"><span class="dimension-range">x5 — x8</span><span class="dimension-count">FOUR DIMENSIONS</span></div>
-            <h3>Psychical</h3>
-            <ul>
-              <li>Nearness / distance</li>
-              <li>Height / depth</li>
-              <li>Archetypal pull</li>
-              <li>Inner time</li>
-            </ul>
-          </article>
-          <article class="dimension-group dimension-semantic">
-            <div class="dimension-top"><span class="dimension-range">x9</span><span class="dimension-count">ONE DIMENSION</span></div>
-            <h3>Semantic meaning</h3>
-            <p>The meaning through which experience becomes significant and interpretable.</p>
-            <div class="semantic-mark" aria-hidden="true">∴</div>
-          </article>
-        </div>
-        <div class="question-heading">
-          <p class="eyebrow">Questions the simulations explore</p>
-          <span class="section-aside">Grounding / coherence / drift</span>
-        </div>
-        <div class="concept-grid">
-          <article class="concept-card">
-            <span class="concept-index">01</span>
-            <span class="concept-symbol symbol-ground" aria-hidden="true"><span></span></span>
-            <h3>Grounding</h3>
-            <p>What keeps a system connected to the signals, context, or world it is meant to engage with?</p>
-            <span class="concept-foot">A question of connection</span>
-          </article>
-          <article class="concept-card">
-            <span class="concept-index">02</span>
-            <span class="concept-symbol symbol-coherence" aria-hidden="true"><span></span><span></span><span></span></span>
-            <h3>Coherence</h3>
-            <p>How do a system’s parts and responses remain meaningfully related as it changes?</p>
-            <span class="concept-foot">A question of relation</span>
-          </article>
-          <article class="concept-card">
-            <span class="concept-index">03</span>
-            <span class="concept-symbol symbol-drift" aria-hidden="true"><span></span></span>
-            <h3>Drift</h3>
-            <p>When does change become a departure from the patterns, goals, or identity under study?</p>
-            <span class="concept-foot">A question of continuity</span>
-          </article>
+    <main>
+      <section id="overview" class="hero card" aria-labelledby="overview-title">
+        <p class="eyebrow">Apache-2.0 Open-Source Sandbox</p>
+        <h1 id="overview-title">Grounding, Coherence &amp; Drift in Intelligent Systems</h1>
+        <p class="lead">
+          A conceptual 9D simulation sandbox and reproducible benchmark toolkit accompanying an evolving theory of self. The interactive grid behind this page is a conceptual visualization, not a literal diagram of the model's dimensions.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/brikintner7-hash/unus-mundus-sim" target="_blank" rel="noopener noreferrer">View Repository</a>
+          <a class="btn secondary" href="#support">Support the Project</a>
         </div>
       </section>
 
-      <section class="inquiry section-wrap" id="inquiry" aria-labelledby="inquiry-title">
-        <div class="inquiry-copy">
-          <div class="section-topline">
-            <p class="eyebrow">02 / The inquiry</p>
-            <span class="section-aside">Observe / perturb / compare</span>
-          </div>
-          <h2 id="inquiry-title">From abstract idea<br>to <em>testable question.</em></h2>
-          <p class="inquiry-description">The sandbox is intended to support repeatable exploration: define a condition, observe what changes, and compare the result. The aim is to make the assumptions visible alongside the outputs.</p>
-          <a class="button button-primary" href="https://github.com/brikintner7-hash/unus-mundus-sim" target="_blank" rel="noreferrer">Explore the repository <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="inquiry-visual" aria-label="Illustration of a repeatable three-step inquiry">
-          <div class="inquiry-axis" aria-hidden="true"></div>
-          <div class="inquiry-step">
-            <span class="step-number">01</span>
-            <span class="step-node" aria-hidden="true"></span>
-            <span class="step-copy"><b>Set a condition</b><small>Define what is changing</small></span>
-          </div>
-          <div class="inquiry-step">
-            <span class="step-number">02</span>
-            <span class="step-node" aria-hidden="true"></span>
-            <span class="step-copy"><b>Observe the system</b><small>Track its response over time</small></span>
-          </div>
-          <div class="inquiry-step">
-            <span class="step-number">03</span>
-            <span class="step-node" aria-hidden="true"></span>
-            <span class="step-copy"><b>Compare the traces</b><small>Make the result reproducible</small></span>
-          </div>
-          <span class="inquiry-code" aria-hidden="true">RUN → TRACE → REFLECT</span>
-        </div>
+      <section id="companion" class="card" aria-labelledby="companion-title">
+        <h2 id="companion-title">The Bridge of Meaning</h2>
+        <p>
+          Explore the narrative companion manuscript and open-science documentation connecting psychological flexibility, relational meaning, and formal system stability.
+        </p>
       </section>
 
-      <section class="project-cta">
-        <div class="cta-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="eyebrow">03 / Open project</p>
-        <h2>Follow the model<br>as it <em>takes shape.</em></h2>
-        <p>Explore the code, current experiments, and project notes in the repository.</p>
-        <a class="button button-light" href="https://github.com/brikintner7-hash/unus-mundus-sim" target="_blank" rel="noreferrer">Open Unus Mundus on GitHub <span aria-hidden="true">↗</span></a>
+      <section id="chat" class="card" aria-labelledby="chat-title">
+        <h2 id="chat-title">Ask &amp; Discuss</h2>
+        <p>Have a question about the sandbox, benchmarks, or reproducible sweeps? Drop a quick note below.</p>
+        <div id="chat-log" class="chat-log" aria-live="polite" aria-label="Conversation">
+          <div class="msg bot">Welcome! This open-source site is static—messages stay in this page. Use the repository to open a public issue.</div>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="chat-input">Question or comment</label>
+          <input id="chat-input" type="text" placeholder="Type a question or comment..." required>
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </section>
+
+      <section id="feedback" class="card" aria-labelledby="feedback-title">
+        <h2 id="feedback-title">What Did You Think?</h2>
+        <p>Share quick feedback on clarity, visualizations, or benchmark ideas.</p>
+        <form id="feedback-form" class="feedback-form">
+          <div class="rating-row" role="group" aria-label="Rating">
+            <button type="button" class="pill" data-rating="Clarifying" aria-pressed="false">Clarifying</button>
+            <button type="button" class="pill" data-rating="Intriguing" aria-pressed="false">Intriguing</button>
+            <button type="button" class="pill" data-rating="Needs More Detail" aria-pressed="false">Needs More Detail</button>
+          </div>
+          <label class="sr-only" for="feedback-text">Your thoughts</label>
+          <textarea id="feedback-text" rows="3" placeholder="Your thoughts..."></textarea>
+          <button class="btn secondary" type="submit">Submit Feedback</button>
+          <p id="feedback-status" class="status-msg" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="support" class="card" aria-labelledby="support-title">
+        <h2 id="support-title">Support Open Research</h2>
+        <p>
+          If this open-source toolkit or <em>The Bridge of Meaning</em> has been useful, you can support ongoing independent research and hosting.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/sponsors/brikintner7-hash" target="_blank" rel="noopener noreferrer">Support via GitHub</a>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <a class="brand" href="#top" aria-label="Unus Mundus, back to top">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span>UNUS <b>MUNDUS</b></span>
-      </a>
-      <p>A working model. An open inquiry.</p>
-      <a class="footer-link" href="https://github.com/brikintner7-hash/unus-mundus-sim" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <p>&copy; 2026 Brionna Rose Kintner &middot; Apache-2.0 License</p>
     </footer>
+
+    <script>
+      const canvas = document.getElementById('science-grid');
+      const ctx = canvas.getContext('2d');
+      const pointer = { x: -9999, y: -9999, active: false };
+      const spacing = 44;
+      let width = 0;
+      let height = 0;
+      let pixelRatio = 1;
+      let frameRequested = false;
+
+      function draw() {
+        frameRequested = false;
+        if (!ctx) return;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(94, 234, 212, 0.14)';
+        ctx.lineWidth = 1;
+
+        const columns = Math.ceil(width / spacing) + 1;
+        const rows = Math.ceil(height / spacing) + 1;
+        const points = [];
+
+        for (let row = 0; row < rows; row++) {
+          points[row] = [];
+          for (let column = 0; column < columns; column++) {
+            let x = column * spacing;
+            let y = row * spacing;
+            if (pointer.active) {
+              const dx = x - pointer.x;
+              const dy = y - pointer.y;
+              const distance = Math.hypot(dx, dy);
+              const radius = 160;
+              if (distance < radius && distance > 0.001) {
+                const force = (1 - distance / radius) * 18;
+                x += (dx / distance) * force;
+                y += (dy / distance) * force;
+              }
+            }
+            points[row][column] = { x, y };
+          }
+        }
+
+        for (let row = 0; row < rows; row++) {
+          ctx.beginPath();
+          for (let column = 0; column < columns; column++) {
+            const point = points[row][column];
+            if (column === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+          }
+          ctx.stroke();
+        }
+        for (let column = 0; column < columns; column++) {
+          ctx.beginPath();
+          for (let row = 0; row < rows; row++) {
+            const point = points[row][column];
+            if (row === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function scheduleDraw() {
+        if (!frameRequested) {
+          frameRequested = true;
+          window.requestAnimationFrame(draw);
+        }
+      }
+
+      function resizeCanvas() {
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * pixelRatio;
+        canvas.height = height * pixelRatio;
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        if (ctx) ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        scheduleDraw();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('pointermove', (event) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.active = true;
+        scheduleDraw();
+      });
+      window.addEventListener('pointerleave', () => {
+        pointer.active = false;
+        scheduleDraw();
+      });
+      window.addEventListener('pointerup', (event) => {
+        if (event.pointerType === 'touch') {
+          pointer.active = false;
+          scheduleDraw();
+        }
+      });
+      resizeCanvas();
+
+      const chatForm = document.getElementById('chat-form');
+      const chatInput = document.getElementById('chat-input');
+      const chatLog = document.getElementById('chat-log');
+      chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        chatInput.setCustomValidity(text ? '' : 'Please enter a message.');
+        if (!chatForm.reportValidity()) return;
+
+        const message = document.createElement('div');
+        message.className = 'msg user';
+        message.textContent = text;
+        chatLog.appendChild(message);
+
+        const response = document.createElement('div');
+        response.className = 'msg bot';
+        response.textContent = 'Thanks! Your note stays in this page only. To continue publicly, open an issue on GitHub.';
+        chatLog.appendChild(response);
+        chatInput.value = '';
+        chatLog.scrollTop = chatLog.scrollHeight;
+      });
+
+      let selectedRating = '';
+      const ratingButtons = document.querySelectorAll('.pill');
+      ratingButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          ratingButtons.forEach((ratingButton) => {
+            ratingButton.classList.remove('active');
+            ratingButton.setAttribute('aria-pressed', 'false');
+          });
+          button.classList.add('active');
+          button.setAttribute('aria-pressed', 'true');
+          selectedRating = button.dataset.rating;
+        });
+      });
+
+      const feedbackForm = document.getElementById('feedback-form');
+      const feedbackStatus = document.getElementById('feedback-status');
+      feedbackForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = selectedRating
+          ? `Thanks for sharing (${selectedRating})! Your feedback is not sent or stored.`
+          : 'Thanks for sharing! Your feedback is not sent or stored.';
+        feedbackForm.reset();
+        selectedRating = '';
+        ratingButtons.forEach((button) => {
+          button.classList.remove('active');
+          button.setAttribute('aria-pressed', 'false');
+        });
+      });
+    </script>
   </body>
 </html>
