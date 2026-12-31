@@ -1,0 +1,9 @@
+[project]
+name = "unus-mundus-sim"
+version = "0.1.0"
+description = "Static project site and illustrative reproducible benchmark sweeps"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+unus-mundus-sweep = "benchmarks.sweep:main"
