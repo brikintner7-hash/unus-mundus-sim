@@ -4,7 +4,9 @@ An open-source 9D simulation sandbox and reproducible benchmark toolkit for expl
 
 ## Project site
 
-The static website is served from `index.html` and `styles.css` with no build step or runtime dependencies. The chat and feedback forms only update the current page; they do not send or store submissions.
+The static website is served from `index.html` and `styles.css` with no build step or runtime dependencies. The homepage combines the Unus Mundus project overview with the interactive UTP/RMT M9 simulator, telemetry, benchmark, and showcase experience. The UTP showcase's lattice, host controls, and D1–D9 readouts are integrated into the main simulation rather than duplicated.
+
+The site's simulations and forms are client-side demonstrations. Chat, feedback, comments, and pledge forms do not send submissions to a server or persist them after the page is closed. The optional WebView2 and local WebSocket telemetry bridges require a compatible local host.
 
 ## Reproducible sweep
 
