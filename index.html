@@ -1,32 +1,1112 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#070b14">
-    <meta name="description" content="Unus Mundus is an open-source 9D simulation sandbox and reproducible benchmark toolkit exploring grounding, coherence, and drift in intelligent systems.">
-    <title>Unus Mundus — Open-Source 9D Simulation Sandbox</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%235eead4' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23818cf8'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="styles.css">
-  </head>
-  <body>
-    <canvas id="science-grid" aria-hidden="true"></canvas>
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <meta name="theme-color" content="#010308" />
+ <meta name="description" content="Explore Unus Mundus and the interactive UTP/RMT M9 simulation, telemetry, benchmarks, and research resources." />
+ <title>Unus Mundus — UTP/RMT 9D Simulation</title>
 
-    <header class="site-header">
-      <a class="brand" href="#overview">Unus Mundus</a>
-      <nav aria-label="Main navigation">
-        <a href="#overview">Overview</a>
-        <a href="#companion">Bridge of Meaning</a>
-        <a href="#chat">Ask / Chat</a>
-        <a href="#feedback">What Did You Think?</a>
-        <a href="#support">Support</a>
-      </nav>
-    </header>
+ <style>
+ :root {
+ --bg-base: #010308;
+ --bg-surface: rgba(8, 14, 28, 0.78);
+ --bg-surface-strong: rgba(7, 12, 24, 0.94);
+ --bg-inset: rgba(3, 7, 16, 0.85);
+ --border: rgba(148, 163, 184, 0.16);
+ --border-strong: rgba(0, 212, 255, 0.34);
 
-    <main>
-      <section id="overview" class="hero card" aria-labelledby="overview-title">
+ --text: #eef4ff;
+ --text-soft: #cbd5e1;
+ --muted: #98a8c7;
+
+ --cyan: #00d4ff;
+ --violet: #c084fc;
+ --gold: #f5c451;
+ --emerald: #34d399;
+ --amber: #fbbf24;
+ --rose: #fb7185;
+
+ --radius-lg: 16px;
+ --radius-md: 12px;
+ --radius-sm: 8px;
+
+ --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+ --font-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, "Times New Roman", serif;
+ --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+ }
+
+ *, *::before, *::after {
+ box-sizing: border-box;
+ margin: 0;
+ padding: 0;
+ }
+
+ html {
+ scroll-behavior: smooth;
+ color-scheme: dark;
+ }
+
+ body {
+ width: 100%;
+ min-height: 100vh;
+ background:
+ radial-gradient(circle at 18% 12%, rgba(0, 212, 255, 0.08), transparent 42%),
+ radial-gradient(circle at 82% 24%, rgba(245, 196, 81, 0.07), transparent 40%),
+ radial-gradient(circle at 50% 88%, rgba(192, 132, 252, 0.06), transparent 45%),
+ var(--bg-base);
+ color: var(--text);
+ font-family: var(--font-sans);
+ line-height: 1.6;
+ overflow-x: hidden;
+ -webkit-font-smoothing: antialiased;
+ }
+
+ .skip-link {
+ position: absolute;
+ left: -9999px;
+ top: 0;
+ z-index: 100;
+ padding: 10px 16px;
+ background: var(--cyan);
+ color: #020617;
+ font-weight: 600;
+ border-radius: 0 0 8px 0;
+ text-decoration: none;
+ }
+ .skip-link:focus { left: 12px; top: 12px; }
+ :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+ /* Ambient Orbs, Grid & Floating Bubbles */
+ .ambient-layer {
+ position: fixed;
+ inset: 0;
+ pointer-events: none;
+ z-index: 0;
+ overflow: hidden;
+ }
+ .ambient-layer::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background-image:
+ linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+ linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+ background-size: 46px 46px;
+ mask-image: radial-gradient(ellipse at 50% 45%, #000 35%, transparent 88%);
+ -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 35%, transparent 88%);
+ }
+ .orb {
+ position: absolute;
+ border-radius: 999px;
+ filter: blur(2px);
+ opacity: 0.45;
+ animation: floatOrb 26s ease-in-out infinite;
+ }
+ .orb-1 { width: 340px; height: 340px; top: -80px; left: -90px; background: radial-gradient(circle at 35% 35%, rgba(0, 212, 255, 0.16), transparent 70%); }
+ .orb-2 { width: 280px; height: 280px; top: 38%; right: -80px; background: radial-gradient(circle at 45% 45%, rgba(245, 196, 81, 0.15), transparent 70%); animation-delay: -9s; }
+ .orb-3 { width: 360px; height: 360px; bottom: -120px; left: 28%; background: radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.12), transparent 70%); animation-delay: -17s; }
+
+ @keyframes floatOrb {
+ 0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+ 50% { transform: translate3d(22px, -24px, 0) scale(1.06); }
+ }
+
+ .bubble-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+ .float-bubble {
+ position: absolute; bottom: -80px; border-radius: 999px;
+ border: 1px solid rgba(0, 212, 255, 0.55);
+ background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.28), rgba(0, 212, 255, 0.14) 55%, transparent 100%);
+ animation: riseBubble linear infinite;
+ }
+ .float-bubble.violet { border-color: rgba(192, 132, 252, 0.58); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.24), rgba(192, 132, 252, 0.16) 55%, transparent 100%); }
+ .float-bubble.gold { border-color: rgba(245, 196, 81, 0.58); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.24), rgba(245, 196, 81, 0.14) 55%, transparent 100%); }
+
+ @keyframes riseBubble {
+ 0% { transform: translate3d(0, 0, 0) scale(0.82); opacity: 0; }
+ 12% { opacity: 0.85; }
+ 50% { transform: translate3d(var(--drift, 24px), -55vh, 0) scale(1); }
+ 88% { opacity: 0.65; }
+ 100% { transform: translate3d(calc(var(--drift, 24px) * -0.5), -118vh, 0) scale(1.12); opacity: 0; }
+ }
+
+ @media (prefers-reduced-motion: reduce) {
+ .orb, .float-bubble { animation: none !important; opacity: 0.2; }
+ }
+
+ /* Sticky Top Navigation */
+ header.topbar {
+ position: sticky;
+ top: 0;
+ z-index: 30;
+ backdrop-filter: blur(14px);
+ -webkit-backdrop-filter: blur(14px);
+ background: rgba(1, 3, 8, 0.86);
+ border-bottom: 1px solid var(--border);
+ }
+ .topbar-inner {
+ max-width: 1240px;
+ margin: 0 auto;
+ padding: 12px 20px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 14px;
+ flex-wrap: wrap;
+ }
+ .brand {
+ display: inline-flex;
+ align-items: center;
+ gap: 10px;
+ text-decoration: none;
+ color: var(--text);
+ }
+ .brand-badge {
+ width: 34px;
+ height: 34px;
+ border-radius: 10px;
+ display: grid;
+ place-items: center;
+ background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(245, 196, 81, 0.2));
+ border: 1px solid var(--border-strong);
+ color: var(--cyan);
+ font-weight: 800;
+ font-size: 0.82rem;
+ }
+ .brand-text strong { display: block; font-size: 0.92rem; letter-spacing: 0.03em; }
+ .brand-text span { display: block; font-size: 0.7rem; color: var(--muted); font-family: var(--font-mono); }
+
+ nav.nav-links {
+ display: flex;
+ align-items: center;
+ gap: 16px;
+ flex-wrap: wrap;
+ }
+ nav.nav-links a {
+ color: var(--text-soft);
+ text-decoration: none;
+ font-size: 0.83rem;
+ transition: color 0.2s ease;
+ }
+ nav.nav-links a:hover { color: var(--cyan); }
+
+ .header-controls {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
+
+ .status-pill, .ws-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+ font-size: 0.72rem;
+ font-family: var(--font-mono);
+ padding: 5px 10px;
+ border-radius: 999px;
+ white-space: nowrap;
+ }
+ .status-pill {
+ color: var(--gold);
+ border: 1px solid rgba(245, 196, 81, 0.35);
+ background: rgba(245, 196, 81, 0.08);
+ }
+ .ws-pill {
+ border: 1px solid var(--border);
+ background: var(--bg-inset);
+ color: var(--text-soft);
+ cursor: pointer;
+ }
+ .ws-pill:hover { border-color: var(--border-strong); }
+ .ws-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); }
+ .ws-pill[data-state="connected"] .ws-dot { background: var(--emerald); box-shadow: 0 0 8px rgba(52, 211, 153, 0.75); }
+ .ws-pill[data-state="connecting"] .ws-dot { background: var(--amber); }
+ .ws-pill[data-state="error"] .ws-dot { background: var(--rose); }
+
+ /* Lattice Showcase Stage (Merged Hero) */
+ .stage {
+ position: relative;
+ padding: 40px 20px 28px;
+ display: flex;
+ flex-direction: column;
+ gap: 24px;
+ border-bottom: 1px solid var(--border);
+ background: radial-gradient(circle at 50% 25%, rgba(0, 212, 255, 0.11), transparent 58%);
+ overflow: hidden;
+ }
+ canvas#lattice {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ z-index: 0;
+ pointer-events: none;
+ }
+ .stage-inner {
+ position: relative;
+ z-index: 1;
+ max-width: 1240px;
+ width: 100%;
+ margin: 0 auto;
+ display: grid;
+ grid-template-columns: 1.3fr 0.95fr;
+ gap: 24px;
+ align-items: center;
+ }
+ .hero-eyebrow {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ font-size: 0.68rem;
+ letter-spacing: 0.1em;
+ text-transform: uppercase;
+ color: var(--cyan);
+ border: 1px solid var(--border-strong);
+ background: rgba(0, 212, 255, 0.08);
+ padding: 5px 12px;
+ border-radius: 999px;
+ margin-bottom: 14px;
+ font-family: var(--font-mono);
+ }
+ h1 {
+ font-family: var(--font-serif);
+ font-weight: 600;
+ font-size: clamp(2.2rem, 4.8vw, 3.6rem);
+ line-height: 1.08;
+ letter-spacing: -0.015em;
+ margin-bottom: 14px;
+ }
+ h1 span { color: var(--cyan); }
+ .subtitle {
+ color: var(--text-soft);
+ font-size: 1.02rem;
+ line-height: 1.6;
+ max-width: 62ch;
+ margin-bottom: 20px;
+ }
+ .hero-actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px;
+ }
+
+ /* D1-D9 Collapsible Drawer inside Hero */
+ .drawer {
+ display: none;
+ position: relative;
+ z-index: 1;
+ max-width: 1240px;
+ width: 100%;
+ margin: 0 auto;
+ background: var(--bg-surface);
+ border: 1px solid var(--border-strong);
+ border-radius: 14px;
+ padding: 16px;
+ backdrop-filter: blur(12px);
+ }
+ .drawer.open { display: block; }
+ .grid-d9 {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+ gap: 10px;
+ }
+ .cell {
+ background: rgba(1, 3, 8, 0.78);
+ border: 1px solid rgba(255, 255, 255, 0.08);
+ border-radius: 10px;
+ padding: 10px;
+ text-align: center;
+ font-family: var(--font-mono);
+ }
+ .cell .k { font-size: 0.72rem; color: var(--muted); }
+ .cell .v { font-size: 1rem; font-weight: 700; color: var(--cyan); margin-top: 4px; }
+
+ /* Buttons */
+ .btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ padding: 9px 15px;
+ border-radius: var(--radius-sm);
+ border: 1px solid var(--border-strong);
+ background: rgba(15, 23, 42, 0.78);
+ color: var(--text);
+ font-family: var(--font-sans);
+ font-size: 0.85rem;
+ font-weight: 500;
+ text-decoration: none;
+ cursor: pointer;
+ white-space: nowrap;
+ transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+ }
+ .btn:hover { border-color: var(--cyan); background: rgba(0, 212, 255, 0.14); }
+ .btn:active { transform: translateY(1px); }
+ .btn-cyan { background: var(--cyan); color: #020814; border-color: transparent; font-weight: 600; }
+ .btn-cyan:hover { background: #38bdf8; }
+ .btn-gold { border-color: rgba(245, 196, 81, 0.5); background: rgba(245, 196, 81, 0.12); color: #f8e7bd; }
+ .btn-gold:hover { border-color: var(--gold); background: rgba(245, 196, 81, 0.22); }
+ .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+
+ /* Main Shell & Sections */
+ .shell {
+ position: relative;
+ z-index: 1;
+ max-width: 1240px;
+ margin: 0 auto;
+ padding: 0 20px 88px;
+ }
+ section { margin-top: 52px; scroll-margin-top: 76px; }
+ .eyebrow {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ font-family: var(--font-mono);
+ font-size: 0.74rem;
+ letter-spacing: 0.12em;
+ text-transform: uppercase;
+ color: var(--gold);
+ margin-bottom: 10px;
+ }
+ .eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--gold); opacity: 0.7; }
+ h2 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.6rem, 2.8vw, 2.25rem); margin-bottom: 14px; }
+ h3 { font-size: 1.02rem; font-weight: 600; margin-bottom: 8px; }
+
+ .card {
+ background: var(--bg-surface);
+ border: 1px solid rgba(0, 212, 255, 0.2);
+ border-radius: var(--radius-lg);
+ padding: 20px;
+ backdrop-filter: blur(12px);
+ -webkit-backdrop-filter: blur(12px);
+ box-shadow: 0 0 24px rgba(0, 212, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+ }
+ .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+ .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+ .equation-box {
+ background: var(--bg-inset);
+ border: 1px solid var(--border);
+ border-radius: var(--radius-md);
+ padding: 16px;
+ font-family: var(--font-mono);
+ font-size: 0.8rem;
+ color: var(--text-soft);
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+ .equation-line {
+ padding: 8px 10px;
+ border-radius: 6px;
+ background: rgba(15, 23, 42, 0.65);
+ border-left: 2px solid var(--cyan);
+ overflow-x: auto;
+ white-space: nowrap;
+ }
+ .equation-line.violet { border-left-color: var(--violet); }
+ .equation-line.gold { border-left-color: var(--gold); }
+
+ .tag-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+ .tag {
+ display: inline-block;
+ padding: 2px 9px;
+ border-radius: 999px;
+ font-family: var(--font-mono);
+ font-size: 0.7rem;
+ border: 1px solid var(--border);
+ color: var(--text-soft);
+ }
+ .tag-cyan { border-color: rgba(0, 212, 255, 0.45); color: var(--cyan); }
+ .tag-violet { border-color: rgba(192, 132, 252, 0.45); color: var(--violet); }
+ .tag-gold { border-color: rgba(245, 196, 81, 0.45); color: var(--gold); }
+ .tag-emerald { border-color: rgba(52, 211, 153, 0.45); color: var(--emerald); }
+
+ /* Simulation Studio */
+ .sim-layout { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 18px; align-items: start; }
+ .canvas-wrap {
+ position: relative;
+ background: radial-gradient(circle at 50% 50%, rgba(14, 24, 46, 0.95), #02050c);
+ border: 1px solid var(--border);
+ border-radius: var(--radius-md);
+ overflow: hidden;
+ cursor: grab;
+ }
+ .canvas-wrap:active { cursor: grabbing; }
+ canvas#m9Canvas { display: block; width: 100%; height: 400px; }
+ .canvas-hud {
+ position: absolute; top: 12px; left: 12px; right: 12px;
+ display: flex; justify-content: space-between; align-items: flex-start;
+ gap: 8px; flex-wrap: wrap; pointer-events: none;
+ font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-soft);
+ }
+ .hud-chip {
+ background: rgba(1, 3, 8, 0.78); border: 1px solid var(--border);
+ border-radius: 6px; padding: 5px 9px; backdrop-filter: blur(6px);
+ }
+ .canvas-hint {
+ position: absolute; bottom: 10px; right: 12px; pointer-events: none;
+ font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted);
+ background: rgba(1, 3, 8, 0.7); padding: 3px 8px; border-radius: 6px;
+ border: 1px solid rgba(148, 163, 184, 0.14);
+ }
+ .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px; }
+ .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+ /* X-Ray Scrubber */
+ .xray-panel { margin-top: 16px; padding: 14px; background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-md); }
+ .xray-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-family: var(--font-mono); font-size: 0.76rem; }
+ canvas#xraySpark { display: block; width: 100%; height: 74px; border-radius: 6px; background: rgba(10, 16, 30, 0.65); border: 1px solid rgba(148, 163, 184, 0.12); margin-bottom: 8px; cursor: crosshair; }
+ input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+ /* 9D Channels & Sliders */
+ .channel-list { display: flex; flex-direction: column; gap: 9px; }
+ .channel-row { display: grid; grid-template-columns: 98px 1fr 66px; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 0.76rem; }
+ .channel-val { text-align: right; color: var(--text); }
+ .channel-bar-bg { height: 8px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.12); position: relative; overflow: hidden; }
+ .channel-bar-bg::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(148, 163, 184, 0.28); }
+ .channel-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+
+ .param-grid { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+ .param-item label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-soft); margin-bottom: 4px; }
+ .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 6px; font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-soft); }
+ .toggle-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--emerald); cursor: pointer; }
+
+ /* Presets, Event Log & Benchmark Chart */
+ .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+ .event-log {
+ margin-top: 16px;
+ padding: 12px 14px;
+ background: var(--bg-inset);
+ border: 1px solid var(--border);
+ border-radius: var(--radius-md);
+ font-family: var(--font-mono);
+ font-size: 0.74rem;
+ color: var(--text-soft);
+ max-height: 150px;
+ overflow-y: auto;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ }
+ .event-log-entry { display: flex; gap: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); padding-bottom: 3px; }
+ .event-log-entry:last-child { border-bottom: none; }
+ .event-time { color: var(--muted); white-space: nowrap; }
+ canvas#benchChart {
+ display: block;
+ width: 100%;
+ height: 140px;
+ margin-top: 14px;
+ border-radius: var(--radius-md);
+ background: var(--bg-inset);
+ border: 1px solid var(--border);
+ }
+
+ /* 3-Gate Integrity */
+ .gate-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+ .gate-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); }
+ .gate-status.pass { color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+ .gate-status.clamp { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.08); }
+ .gate-status.trip { color: var(--rose); border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.1); }
+ .gate-meter { height: 6px; background: var(--bg-inset); border-radius: 999px; margin: 12px 0 8px; overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.12); }
+ .gate-meter > div { height: 100%; width: 0%; transition: width 0.15s ease, background-color 0.15s ease; }
+ .mono-stat { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-soft); }
+
+ /* Benchmarks Table */
+ .section-head-flex { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
+ .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-inset); }
+ table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+ th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+ th { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: rgba(10, 16, 30, 0.8); }
+ tr:last-child td { border-bottom: none; }
+ td.mono { font-family: var(--font-mono); font-size: 0.82rem; }
+
+ /* VDR Form */
+ .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+ .field { display: flex; flex-direction: column; gap: 6px; }
+ .field.full { grid-column: 1 / -1; }
+ .field label { font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-soft); }
+ .field input, .field select, .field textarea {
+ width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+ border: 1px solid var(--border); background: var(--bg-inset); color: var(--text);
+ font-family: var(--font-sans); font-size: 0.88rem; outline: none;
+ }
+ .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--cyan); }
+ pre.packet-preview {
+ margin: 12px 0; padding: 14px; border-radius: var(--radius-sm);
+ border: 1px solid var(--border); background: var(--bg-inset); color: var(--text-soft);
+ font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.48;
+ max-height: 290px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+ }
+
+ /* Interactive Guide Widget */
+ .guide-fab {
+ position: fixed; right: 22px; bottom: 22px; z-index: 50;
+ display: inline-flex; align-items: center; gap: 8px;
+ padding: 11px 16px; border-radius: 999px;
+ border: 1px solid rgba(0, 212, 255, 0.55);
+ background: linear-gradient(135deg, rgba(10, 16, 30, 0.95), rgba(14, 29, 52, 0.95));
+ color: var(--text); font-family: var(--font-sans); font-size: 0.84rem; font-weight: 500;
+ cursor: pointer; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+ }
+ .guide-drawer {
+ position: fixed; right: 22px; bottom: 76px; z-index: 50;
+ width: min(390px, calc(100vw - 32px)); max-height: min(540px, calc(100vh - 110px));
+ display: none; flex-direction: column;
+ background: var(--bg-surface-strong); border: 1px solid var(--border-strong);
+ border-radius: var(--radius-lg); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+ overflow: hidden; backdrop-filter: blur(16px);
+ }
+ .guide-drawer.open { display: flex; }
+ .guide-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; }
+ .guide-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 0.84rem; }
+ .guide-msg { padding: 10px 12px; border-radius: 10px; line-height: 1.45; }
+ .guide-msg.bot { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); color: var(--text-soft); }
+ .guide-msg.user { background: rgba(0, 212, 255, 0.14); border: 1px solid rgba(0, 212, 255, 0.35); color: var(--text); align-self: flex-end; }
+ .guide-prompts { padding: 0 14px 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+ .guide-chip { font-size: 0.72rem; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-inset); color: var(--text-soft); cursor: pointer; }
+ .guide-chip:hover { border-color: var(--gold); color: var(--gold); }
+ .guide-input-row { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--bg-inset); }
+ .guide-input-row input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: rgba(10, 16, 30, 0.9); color: var(--text); font-size: 0.82rem; outline: none; }
+
+ footer {
+ margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+ color: var(--muted); font-size: 0.8rem;
+ }
+
+ @media (max-width: 960px) {
+ .stage-inner, .sim-layout, .grid-3, .grid-2, .form-grid { grid-template-columns: 1fr; }
+ canvas#m9Canvas { height: 320px; }
+ }
+ </style>
+ <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%235eead4' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23818cf8'/%3E%3C/svg%3E">
+ <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+ <a class="skip-link" href="#main-content">Skip to main content</a>
+
+ <!-- Ambient Background Layer -->
+ <div class="ambient-layer" aria-hidden="true">
+ <div class="orb orb-1"></div>
+ <div class="orb orb-2"></div>
+ <div class="orb orb-3"></div>
+ <div class="bubble-field" id="bubbleField"></div>
+ </div>
+
+ <!-- Unified Sticky Header -->
+ <header class="topbar">
+ <div class="topbar-inner">
+ <a class="brand" href="#top">
+ <div class="brand-badge">UTP</div>
+ <div class="brand-text">
+ <strong>UTP &amp; RMT Engine</strong>
+ <span>M9 Phase Manifold · 3-Gate Containment</span>
+ </div>
+ </a>
+
+ <nav class="nav-links" aria-label="Primary navigation">
+ <a href="#manifold">M9 Manifold</a>
+ <a href="#sim-studio">9D Simulation</a>
+ <a href="#gates">3-Gate Filter</a>
+ <a href="#benchmarks">S1/S2 Benchmarks</a>
+ <a href="#vdr-portal">VDR Inquiry</a>
+ <a href="#donate">Donate</a>
+ <a href="#comments">Comments</a>
+ <a href="#research-chat">Research Chat</a>
+ <a href="#unus-mundus">Unus Mundus</a>
+ </nav>
+
+ <div class="header-controls">
+ <span class="status-pill" id="hostStatus">Host: Standalone / WebView2 Ready</span>
+ <button type="button" class="ws-pill" id="wsPill" data-state="offline" title="Click to connect optional WS telemetry bridge at ws://127.0.0.1:8787">
+ <span class="ws-dot" aria-hidden="true"></span>
+ <span id="wsLabel">WS :8787 · Local Sim</span>
+ </button>
+ </div>
+ </div>
+ </header>
+
+ <!-- Combined Hero Stage with Interactive Lattice -->
+ <section class="stage" id="top" style="margin-top: 0;">
+ <canvas id="lattice"></canvas>
+
+ <div class="stage-inner">
+ <div>
+ <div class="hero-eyebrow">Interactive WebView2 &amp; Embed Ready</div>
+ <h1>Unified Tripartite <span>Physics</span> &amp; M9 Manifold</h1>
+ <p class="subtitle">
+ 9D state-space synchronization, EKF telemetry, and ZCBF-QP safety verification coupled with Relational Meaning Theory (RMT). Interact with the real-time lattice, inspect D1–D9 readouts, scrub 300-frame X-Ray telemetry, and run S1/S2 benchmarks.
+ </p>
+ <div class="hero-actions">
+ <a class="btn btn-cyan" href="#sim-studio">Launch 9D Simulator</a>
+ <button type="button" class="btn" id="toggleReadouts">Inspect D1–D9 Readouts</button>
+ <button type="button" class="btn" id="toggleSimTop">Pause Sim</button>
+ <a class="btn btn-gold" href="#vdr-portal">VDR Access Request</a>
+ </div>
+ </div>
+
+ <aside class="card equation-box" aria-label="M9 Governing Equations">
+ <div class="tag-row" style="justify-content: space-between;">
+ <strong style="color: var(--text); font-family: var(--font-sans);">Tripartite State Vector M9</strong>
+ <span class="tag tag-gold">RK4 Deterministic</span>
+ </div>
+ <div style="display: flex; flex-direction: column; gap: 8px;">
+ <div class="equation-line">dx₁..₄/dt = A<sub>Φ</sub>x₁..₄ + α·C(x₅..₈) − γx₁..₄</div>
+ <div class="equation-line violet">dx₅..₈/dt = A<sub>Ψ</sub>x₅..₈ + α·C(x₁..₄) + β·x₉u<sub>Ψ</sub></div>
+ <div class="equation-line gold">dx₉/dt = β·⟨x₁..₄, x₅..₈⟩ − λ₉x₉ + G₃(M9)</div>
+ </div>
+ <div class="tag-row" style="justify-content: space-between;">
+ <span class="tag tag-cyan">Real-Time Lattice + 3D Orbit</span>
+ <span class="tag tag-emerald" id="heroNormTag">‖M9‖ = 0.000</span>
+ </div>
+ </aside>
+ </div>
+
+ <!-- Collapsible D1-D9 Telemetry Drawer from UTP Showcase -->
+ <div class="drawer" id="readoutDrawer" aria-label="D1–D9 telemetry">
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--font-mono); font-size:0.76rem; color:var(--muted);">
+ <span>LIVE D1–D9 STATE VECTOR (SYNCED WITH M9 ENGINE)</span>
+ <span id="d9SourceTag" style="color:var(--gold);">Source: RK4 Local Sim</span>
+ </div>
+ <div class="grid-d9" id="d9Grid"></div>
+ </div>
+ </section>
+
+ <!-- Main Content -->
+ <main class="shell" id="main-content">
+ <!-- Tripartite Architecture -->
+ <section id="manifold">
+ <div class="eyebrow">Tripartite Architecture</div>
+ <h2>The M9 Coupled Domain Structure</h2>
+ <div class="grid-3">
+ <article class="card">
+ <span class="tag tag-cyan" style="margin-bottom: 10px;">x₁ – x₄ · Physical Subspace</span>
+ <h3>Spacetime &amp; Energetic Substrate</h3>
+ <p style="font-size: 0.9rem; color: var(--text-soft);">
+ Captures observable kinematic and energetic coordinates across four physical axes (position, momentum, curvature, flux). Constrained by Gate 1 to prevent unbounded energy drift during high-amplitude perturbations.
+ </p>
+ </article>
+
+ <article class="card">
+ <span class="tag tag-violet" style="margin-bottom: 10px;">x₅ – x₈ · Psychical Subspace</span>
+ <h3>Coherence &amp; Attentional Phase</h3>
+ <p style="font-size: 0.9rem; color: var(--text-soft);">
+ Encodes internal phase locking, integrative memory resonance, and state-observer coherence. Couples bidirectionally to physical observables via coupling coefficient <code>α</code>.
+ </p>
+ </article>
+
+ <article class="card">
+ <span class="tag tag-gold" style="margin-bottom: 10px;">x₉ · Relational Semantic Axis</span>
+ <h3>Meaning Scalar &amp; Alignment</h3>
+ <p style="font-size: 0.9rem; color: var(--text-soft);">
+ Measures emergent relational meaning generated by cross-domain inner product resonance <code>⟨Φ, Ψ⟩</code>. Governed by Gate 3 semantic containment to inhibit runaway drift.
+ </p>
+ </article>
+ </div>
+ </section>
+
+ <!-- Simulation Studio -->
+ <section id="sim-studio">
+ <div class="eyebrow">Interactive 9D Manifold</div>
+ <h2>M9 Phase-Space Simulator &amp; 300-Frame X-Ray Scrubber</h2>
+
+ <div class="sim-layout">
+ <div class="card">
+ <div class="canvas-wrap" id="canvasWrap">
+ <canvas id="m9Canvas" aria-label="Interactive 9D Phase Manifold Projection"></canvas>
+ <div class="canvas-hud">
+ <div class="hud-chip" id="hudModeChip">MODE: LIVE · REGIME: NOMINAL</div>
+ <div class="hud-chip" id="hudMetricsChip">t = 0.00s · ‖M9‖ = 0.000 · Ψ-Lock = 0.00</div>
+ </div>
+ <div class="canvas-hint">Drag to orbit · Scroll to zoom</div>
+ </div>
+
+ <div class="toolbar">
+ <div class="toolbar-group">
+ <button type="button" class="btn btn-cyan btn-sm" id="btnPlayPause">Pause</button>
+ <button type="button" class="btn btn-sm" id="btnStep">Step +1</button>
+ <button type="button" class="btn btn-gold btn-sm" id="btnImpulse">Inject Impulse</button>
+ <button type="button" class="btn btn-sm" id="btnReset">Reset</button>
+ <button type="button" class="btn btn-sm" id="btnViewMode">View: 3D Manifold</button>
+ <button type="button" class="btn btn-sm" id="btnAudioToggle">Audio: Off</button>
+ </div>
+ <span class="tag tag-cyan" id="regimeTag">Regime: Nominal Resonance</span>
+ </div>
+ <div class="mono-stat" style="margin-top: 6px; font-size: 0.7rem; color: var(--muted);">
+ Shortcuts: <code>Space</code> Pause/Resume · <code>I</code> Impulse · <code>R</code> Reset · <code>←</code>/<code>→</code> Scrub X-Ray
+ </div>
+
+ <div class="xray-panel">
+ <div class="xray-header">
+ <span>300-Frame X-Ray Telemetry · Buffer: <strong id="bufferCount">300/300</strong></span>
+ <span>Viewing: <strong id="viewingLabel">Live Frame</strong></span>
+ </div>
+ <canvas id="xraySpark" aria-label="300-frame manifold norm sparkline"></canvas>
+ <input type="range" id="xraySlider" min="0" max="299" value="299" aria-label="Scrub 300-frame telemetry buffer" />
+ <div class="toolbar" style="margin-top: 10px;">
+ <button type="button" class="btn btn-sm" id="btnSnapLive">Snap to Live</button>
+ <div class="toolbar-group">
+ <button type="button" class="btn btn-sm" id="btnExportCsv">Export .CSV (300f)</button>
+ <button type="button" class="btn btn-sm" id="btnExportJson">Export .JSON (300f)</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <aside class="card" aria-label="9D State Vector and Parameters">
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+ <h3 style="margin: 0;">9D State Vector (x₁–x₉)</h3>
+ <span class="tag" id="frameCounterTag">Frame #300</span>
+ </div>
+
+ <div class="channel-list" id="channelList"></div>
+
+ <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+ <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-bottom: 6px;">SUBSPACE PRESET SCENARIOS</div>
+ <div class="preset-row">
+ <button type="button" class="btn btn-sm preset-btn" data-preset="nominal">Nominal</button>
+ <button type="button" class="btn btn-sm preset-btn" data-preset="bifurcation">Bifurcation</button>
+ <button type="button" class="btn btn-sm preset-btn" data-preset="drift">Semantic Drift</button>
+ <button type="button" class="btn btn-sm preset-btn" data-preset="runaway">Unfiltered Runaway</button>
+ </div>
+ </div>
+
+ <div class="param-grid">
+ <div class="param-item">
+ <label for="sliderAlpha"><span>Coupling α (Φ ↔ Ψ)</span><span id="valAlpha">0.42</span></label>
+ <input type="range" id="sliderAlpha" min="0.00" max="1.20" step="0.01" value="0.42" />
+ </div>
+ <div class="param-item">
+ <label for="sliderBeta"><span>Semantic Gain β (x₉)</span><span id="valBeta">0.55</span></label>
+ <input type="range" id="sliderBeta" min="0.00" max="1.20" step="0.01" value="0.55" />
+ </div>
+ <div class="param-item">
+ <label for="sliderGamma"><span>Damping γ</span><span id="valGamma">0.18</span></label>
+ <input type="range" id="sliderGamma" min="0.02" max="0.60" step="0.01" value="0.18" />
+ </div>
+ <div class="toggle-row">
+ <label for="toggleGates" style="cursor: pointer;">3-Gate Containment Active</label>
+ <input type="checkbox" id="toggleGates" checked />
+ </div>
+ </div>
+ </aside>
+ </div>
+ </section>
+
+ <!-- 3-Gate Integrity Filter -->
+ <section id="gates">
+ <div class="eyebrow">Safety &amp; Stability</div>
+ <h2>3-Gate Integrity Filter Telemetry</h2>
+ <div class="grid-3">
+ <article class="card">
+ <div class="gate-header">
+ <h3 style="margin: 0;">Gate 1 · Physical Bound</h3>
+ <span class="gate-status pass" id="gate1Badge">PASS</span>
+ </div>
+ <p style="font-size: 0.85rem; color: var(--text-soft);">Applies radial Lyapunov barrier damping to <code>x₁..₄</code> above 80% threshold to prevent kinetic divergence.</p>
+ <div class="gate-meter"><div id="gate1Meter"></div></div>
+ <div class="mono-stat" id="gate1Readout">‖x₁..₄‖ = 0.000 / Threshold 2.400</div>
+ </article>
+
+ <article class="card">
+ <div class="gate-header">
+ <h3 style="margin: 0;">Gate 2 · Psychical Lock</h3>
+ <span class="gate-status pass" id="gate2Badge">PASS</span>
+ </div>
+ <p style="font-size: 0.85rem; color: var(--text-soft);">Regulates phase-coherence norm <code>‖x₅..₈‖</code> so bidirectional coupling remains bounded during impulses.</p>
+ <div class="gate-meter"><div id="gate2Meter"></div></div>
+ <div class="mono-stat" id="gate2Readout">‖x₅..₈‖ = 0.000 / Threshold 2.400</div>
+ </article>
+
+ <article class="card">
+ <div class="gate-header">
+ <h3 style="margin: 0;">Gate 3 · Semantic Clamp</h3>
+ <span class="gate-status pass" id="gate3Badge">PASS</span>
+ </div>
+ <p style="font-size: 0.85rem; color: var(--text-soft);">Enforces restorative semantic restoring force on <code>|x₉|</code> to eliminate runaway meaning drift.</p>
+ <div class="gate-meter"><div id="gate3Meter"></div></div>
+ <div class="mono-stat" id="gate3Readout">|x₉| = 0.000 / Threshold 1.800</div>
+ </article>
+ </div>
+
+ <div class="event-log" id="eventLog" aria-label="Automated Gate Trip and Impulse Event Log">
+ <div class="event-log-entry"><span class="event-time">[BOOT]</span><span>3-Gate Integrity Monitor &amp; Event Log initialized.</span></div>
+ </div>
+ </section>
+
+ <!-- S1 vs S2 Benchmarks -->
+ <section id="benchmarks">
+ <div class="eyebrow">Validation Suite</div>
+ <div class="section-head-flex">
+ <div>
+ <h2 style="margin-bottom: 6px;">S1 Baseline vs. S2 UTP-Coupled Benchmarks</h2>
+ <p style="color: var(--text-soft); max-width: 68ch;">Comparison between uncoupled baseline trajectories (S1) and 3-Gate protected tripartite trajectories (S2) across 1,000 deterministic perturbation steps.</p>
+ </div>
+ <div class="toolbar-group">
+ <span class="tag tag-emerald" id="benchStatusTag">Deterministic Suite Ready</span>
+ <button type="button" class="btn btn-cyan btn-sm" id="btnRunBench">Run Live 1,000-Step Sweep</button>
+ </div>
+ </div>
+
+ <div class="table-wrap">
+ <table>
+ <thead>
+ <tr>
+ <th>Metric</th>
+ <th>S1 (Uncoupled / Unfiltered)</th>
+ <th>S2 (UTP + 3-Gate Filter)</th>
+ <th>Delta / Gain</th>
+ </tr>
+ </thead>
+ <tbody id="benchBody">
+ <tr>
+ <td>Mean Manifold Norm ‖M9‖</td>
+ <td class="mono">3.418</td>
+ <td class="mono">1.874</td>
+ <td class="mono" style="color: var(--emerald);">-45.2% variance</td>
+ </tr>
+ <tr>
+ <td>Cross-Domain Coherence ⟨Φ, Ψ⟩</td>
+ <td class="mono">0.294</td>
+ <td class="mono">0.842</td>
+ <td class="mono" style="color: var(--cyan);">+186.4% lock</td>
+ </tr>
+ <tr>
+ <td>Semantic Drift Excursions (|x₉| &gt; 1.8)</td>
+ <td class="mono">142 events</td>
+ <td class="mono">0 events</td>
+ <td class="mono" style="color: var(--emerald);">100% contained</td>
+ </tr>
+ <tr>
+ <td>Post-Impulse Recovery Time (τ<sub>rec</sub>)</td>
+ <td class="mono">4.82 s</td>
+ <td class="mono">1.14 s</td>
+ <td class="mono" style="color: var(--gold);">4.23× faster</td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ <canvas id="benchChart" aria-label="S1 vs S2 1000-step overlay chart"></canvas>
+ <div class="mono-stat" style="margin-top: 6px; font-size: 0.72rem; display: flex; gap: 16px; flex-wrap: wrap;">
+ <span style="color: var(--rose);">■ S1 Baseline (Uncoupled / Unfiltered)</span>
+ <span style="color: var(--cyan);">■ S2 UTP + 3-Gate Protected</span>
+ <span style="color: var(--muted);">Click "Run Live 1,000-Step Sweep" to update overlay.</span>
+ </div>
+ </section>
+
+ <!-- VDR Inquiry Portal -->
+ <section id="vdr-portal">
+ <div class="eyebrow">Virtual Data Room</div>
+ <h2>VDR Technical Packet &amp; Research Inquiry</h2>
+ <div class="grid-2">
+ <form class="card" id="vdrForm">
+ <h3>Request Technical Dossier</h3>
+ <p style="font-size: 0.88rem; color: var(--text-soft); margin-bottom: 16px;">Generate a structured inquiry packet referencing your current simulation regime and 300-frame telemetry digest.</p>
+ <div class="form-grid">
+ <div class="field">
+ <label for="vdrName">Researcher / Principal Name</label>
+ <input id="vdrName" type="text" placeholder="Your Name / Principal Investigator" required />
+ </div>
+ <div class="field">
+ <label for="vdrOrg">Institution / Lab</label>
+ <input id="vdrOrg" type="text" placeholder="Institution / Organization" required />
+ </div>
+ <div class="field">
+ <label for="vdrEmail">Contact Email</label>
+ <input id="vdrEmail" type="email" placeholder="you@institution.org" required />
+ </div>
+ <div class="field">
+ <label for="vdrTier">Access Tier</label>
+ <select id="vdrTier">
+ <option value="S1/S2 Replication Dataset">S1/S2 Replication Dataset</option>
+ <option value="Full M9 Lyapunov Proofs">Full M9 Lyapunov Proofs</option>
+ <option value="WS :8787 Bridge Specification">WS :8787 Bridge Specification</option>
+ <option value="Peer Review &amp; Audit Dossier">Peer Review &amp; Audit Dossier</option>
+ </select>
+ </div>
+ <div class="field full">
+ <label for="vdrNotes">Research Notes</label>
+ <textarea id="vdrNotes" rows="3" placeholder="Specify experimental parameters or bridge requirements..."></textarea>
+ </div>
+ </div>
+ <div style="margin-top: 16px;">
+ <button type="submit" class="btn btn-gold">Generate VDR Inquiry Packet</button>
+ </div>
+ </form>
+
+ <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+ <div>
+ <h3>Generated Packet Preview</h3>
+ <p style="font-size: 0.86rem; color: var(--text-soft); margin-bottom: 8px;">Includes active 9D state snapshot, 3-Gate thresholds, and SHA-256 session fingerprint.</p>
+ <pre class="packet-preview" id="packetPreview">Submit the VDR form to generate a verifiable inquiry packet JSON.</pre>
+ </div>
+ <div class="toolbar-group">
+ <button type="button" class="btn btn-sm" id="btnCopyPacket">Copy Packet JSON</button>
+ <button type="button" class="btn btn-sm" id="btnDownloadPacket">Download Packet .JSON</button>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- Donate to Research Section -->
+ <section id="donate">
+ <div class="eyebrow">Support Open Inquiry</div>
+ <h2>Donate to Research</h2>
+ <div class="grid-2">
+ <div class="card">
+ <h3>Fund UTP &amp; RMT Simulation Research</h3>
+ <p style="font-size: 0.9rem; color: var(--text-soft); margin-bottom: 16px;">
+ Contributions help support ongoing numerical simulations, open-source WebView2/WS telemetry tooling, and independent peer-review replication datasets.
+ </p>
+ <div class="preset-row" id="donateTiers" style="margin-bottom: 14px;">
+ <button type="button" class="btn btn-sm donate-tier" data-amount="10">$10 · Supporter</button>
+ <button type="button" class="btn btn-sm donate-tier" data-amount="25">$25 · Contributor</button>
+ <button type="button" class="btn btn-sm donate-tier" data-amount="50">$50 · Lab Patron</button>
+ <button type="button" class="btn btn-sm donate-tier" data-amount="100">$100 · Sponsor</button>
+ </div>
+ <form id="donateForm" class="form-grid">
+ <div class="field">
+ <label for="donateAmount">Custom Amount (USD)</label>
+ <input id="donateAmount" type="number" min="1" step="1" value="25" required />
+ </div>
+ <div class="field">
+ <label for="donateEmail">Receipt Email (optional)</label>
+ <input id="donateEmail" type="email" placeholder="you@example.com" />
+ </div>
+ <div class="field full">
+ <button type="submit" class="btn btn-gold">Pledge Research Support</button>
+ </div>
+ </form>
+ <p id="donateStatus" class="mono-stat" style="margin-top: 12px; color: var(--emerald); min-height: 1.2em;"></p>
+ </div>
+
+ <div class="card">
+ <h3>Where Support Goes</h3>
+ <div class="equation-box" style="margin-top: 10px;">
+ <div class="equation-line">Compute &amp; S1/S2 100k-Step Validation Sweeps</div>
+ <div class="equation-line violet">Open Telemetry &amp; Interactive Visualizer Maintenance</div>
+ <div class="equation-line gold">Documentation, VDR Dossiers &amp; Peer-Review Hosting</div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+
+ <!-- Leave Comments / Thoughts Section -->
+ <section id="comments">
+ <div class="eyebrow">Community Feedback</div>
+ <div class="section-head-flex">
+ <div>
+ <h2 style="margin-bottom: 6px;">Comments &amp; Thoughts</h2>
+ <p style="color: var(--text-soft); max-width: 68ch;">Share impressions, peer-review notes, or questions on the M9 manifold dynamics and 3-Gate Integrity Filter.</p>
+ </div>
+ <span class="tag tag-cyan" id="commentCountTag">2 comments</span>
+ </div>
+
+ <div class="grid-2">
+ <form class="card" id="commentForm">
+ <h3>Leave a Comment</h3>
+ <div class="form-grid" style="margin-top: 12px;">
+ <div class="field">
+ <label for="commentName">Name / Handle</label>
+ <input id="commentName" type="text" placeholder="Dr. A. Rivera" required />
+ </div>
+ <div class="field">
+ <label for="commentTopic">Topic</label>
+ <select id="commentTopic">
+ <option value="M9 Dynamics">M9 Dynamics</option>
+ <option value="3-Gate Safety Filter">3-Gate Safety Filter</option>
+ <option value="S1/S2 Benchmarks">S1/S2 Benchmarks</option>
+ <option value="General Thought">General Thought</option>
+ </select>
+ </div>
+ <div class="field full">
+ <label for="commentBody">Comment / Thought</label>
+ <textarea id="commentBody" rows="3" placeholder="Share your observation or question..." required></textarea>
+ </div>
+ <div class="field full">
+ <button type="submit" class="btn btn-cyan">Post Comment</button>
+ </div>
+ </div>
+ </form>
+
+ <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+ <h3 style="margin-bottom: 2px;">Recent Notes</h3>
+ <div id="commentList" style="display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto;">
+ <article style="padding:12px; border-radius:10px; background:var(--bg-inset); border:1px solid var(--border);">
+ <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; font-family:var(--font-mono); font-size:0.74rem;">
+ <strong style="color:var(--cyan);">Dr. Elena Vance</strong>
+ <span style="color:var(--muted);">3-Gate Safety Filter · Sample</span>
+ </div>
+ <p style="font-size:0.86rem; color:var(--text-soft);">The 80% radial Lyapunov damping ramp keeps post-impulse recovery smooth without hard clipping artifacts.</p>
+ </article>
+ <article style="padding:12px; border-radius:10px; background:var(--bg-inset); border:1px solid var(--border);">
+ <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; font-family:var(--font-mono); font-size:0.74rem;">
+ <strong style="color:var(--cyan);">K. Patel</strong>
+ <span style="color:var(--muted);">S1/S2 Benchmarks · Sample</span>
+ </div>
+ <p style="font-size:0.86rem; color:var(--text-soft);">Helpful to scrub the 300-frame X-Ray sparkline right after injecting an impulse to inspect how x₉ stabilizes.</p>
+ </article>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- Researcher Collaboration Chat -->
+ <section id="research-chat">
+ <div class="eyebrow">Real-Time Collaboration</div>
+ <h2>Researcher Chat &amp; Lab Notes</h2>
+ <div class="card">
+ <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+ <div class="preset-row" id="chatChannels" style="margin-bottom:0;">
+ <button type="button" class="btn btn-sm btn-cyan chat-ch-btn" data-ch="General">#general</button>
+ <button type="button" class="btn btn-sm chat-ch-btn" data-ch="M9 Dynamics">#m9-dynamics</button>
+ <button type="button" class="btn btn-sm chat-ch-btn" data-ch="3-Gate Verification">#3-gate-verify</button>
+ <button type="button" class="btn btn-sm chat-ch-btn" data-ch="Replication">#replication</button>
+ </div>
+ <span class="tag tag-emerald" id="chatChannelTag">Channel: #general · In-Memory Demo</span>
+ </div>
+
+ <div id="chatFeed" style="height:260px; overflow-y:auto; padding:12px; border-radius:var(--radius-md); background:var(--bg-inset); border:1px solid var(--border); display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+ <div style="padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.75); border:1px solid var(--border);">
+ <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.72rem; margin-bottom:4px;">
+ <strong style="color:var(--cyan);">Dr. Elena Vance</strong>
+ <span style="color:var(--muted);">#general · 10:14 AM</span>
+ </div>
+ <p style="font-size:0.86rem; color:var(--text-soft);">Welcome to the M9 lab channel. You can attach your current live M9 snapshot directly to any message using the button below.</p>
+ </div>
+ <div style="padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.75); border:1px solid var(--border);">
+ <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.72rem; margin-bottom:4px;">
+ <strong style="color:var(--violet);">M. Chen</strong>
+ <span style="color:var(--muted);">#general · 10:16 AM</span>
+ </div>
+ <p style="font-size:0.86rem; color:var(--text-soft);">Running the Bifurcation preset (α=0.88, β=0.72) keeps Gate 1 right near the 80% clamp boundary during impulses.</p>
+ </div>
+ </div>
+
+ <form id="chatForm" style="display:grid; gap:8px; align-items:center;">
+ <input id="chatUser" type="text" value="Researcher" aria-label="Your name" style="padding:9px 11px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-inset); color:var(--text); font-size:0.85rem; outline:none;" required />
+ <input id="chatInput" type="text" placeholder="Share a hypothesis, observation, or question..." aria-label="Chat message" style="padding:9px 11px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-inset); color:var(--text); font-size:0.85rem; outline:none;" required />
+ <button type="button" class="btn btn-gold btn-sm" id="btnAttachSnap" title="Insert current M9 state snapshot">Attach M9</button>
+ <button type="submit" class="btn btn-cyan btn-sm">Send</button>
+ </form>
+ </div>
+ </section>
+ <div class="unus-mundus" id="unus-mundus">
+ <canvas id="science-grid" aria-hidden="true"></canvas>
+ <div class="um-content">
+ <nav class="um-nav" aria-label="Unus Mundus project navigation">
+  <a href="#overview">Overview</a>
+  <a href="#companion">Bridge of Meaning</a>
+  <a href="#chat">Ask / Chat</a>
+  <a href="#feedback">Feedback</a>
+  <a href="#support">Support</a>
+ </nav>
+ <section id="overview" class="hero card" aria-labelledby="overview-title">
         <p class="eyebrow">Apache-2.0 Open-Source Sandbox</p>
-        <h1 id="overview-title">Grounding, Coherence &amp; Drift in Intelligent Systems</h1>
+        <h2 id="overview-title">Grounding, Coherence &amp; Drift in Intelligent Systems</h2>
         <p class="lead">
           A conceptual 9D simulation sandbox and reproducible benchmark toolkit accompanying an evolving theory of self. The interactive grid behind this page is a conceptual visualization, not a literal diagram of the model's dimensions.
         </p>
@@ -81,13 +1161,973 @@
           <a class="btn primary" href="https://github.com/sponsors/brikintner7-hash" target="_blank" rel="noopener noreferrer">Support via GitHub</a>
         </div>
       </section>
-    </main>
+ <footer class="site-footer">
+  <p>&copy; 2026 Brionna Rose Kintner &middot; Apache-2.0 License</p>
+ </footer>
+ </div>
+</div>
 
-    <footer class="site-footer">
-      <p>&copy; 2026 Brionna Rose Kintner &middot; Apache-2.0 License</p>
-    </footer>
+ <footer>
+ <span>Unified Tripartite Physics (UTP) &amp; Relational Meaning Theory (RMT) · Conceptual Deterministic Visualization</span>
+ <span class="mono-stat">M9[x₁..x₉] · 300-Frame X-Ray · WebView2 &amp; WS :8787 Ready</span>
+ </footer>
+ </main>
 
-    <script>
+ <!-- Floating Interactive Guide -->
+ <button type="button" class="guide-fab" id="guideFab" aria-expanded="false" aria-controls="guideDrawer">
+ <span>Ψ</span><span>Ask Interactive Guide</span>
+ </button>
+ <aside class="guide-drawer" id="guideDrawer" aria-label="UTP and RMT Interactive Guide">
+ <div class="guide-header">
+ <span>UTP &amp; RMT Interactive Guide</span>
+ <button type="button" class="btn btn-sm" id="guideClose">Close</button>
+ </div>
+ <div class="guide-messages" id="guideMessages">
+ <div class="guide-msg bot">
+ Welcome. I'm your interactive guide for the unified UTP &amp; M9 platform. Ask about the lattice, the three subspaces (x₁–x₄ Physical, x₅–x₈ Psychical, x₉ Meaning), coupling (α), damping (γ), or the 3-Gate Integrity Filter.
+ </div>
+ </div>
+ <div class="guide-prompts" id="guidePrompts">
+ <button type="button" class="guide-chip" data-q="M9 in plain English">M9 in plain English</button>
+ <button type="button" class="guide-chip" data-q="Coupling α &amp; Gates">Coupling α &amp; Gates</button>
+ <button type="button" class="guide-chip" data-q="300-Frame X-Ray">300-Frame X-Ray</button>
+ <button type="button" class="guide-chip" data-q="Model scope">Model scope</button>
+ </div>
+ <form class="guide-input-row" id="guideForm">
+ <input type="text" id="guideInput" placeholder="Ask about M9 dynamics, gates, or sliders..." aria-label="Ask the interactive guide" />
+ <button type="submit" class="btn btn-cyan btn-sm">Ask</button>
+ </form>
+ </aside>
+
+ <script>
+ (() => {
+ "use strict";
+
+ /* 1. Ambient Bubbles */
+ const bubbleField = document.getElementById("bubbleField");
+ if (bubbleField) {
+ const variants = ["", "violet", "gold"];
+ for (let i = 0; i < 20; i++) {
+ const b = document.createElement("span");
+ const v = variants[i % variants.length];
+ b.className = v ? `float-bubble ${v}` : "float-bubble";
+ const size = 12 + ((i * 17) % 34);
+ b.style.width = `${size}px`;
+ b.style.height = `${size}px`;
+ b.style.left = `${(i * 19 + 5) % 95}%`;
+ b.style.animationDuration = `${14 + ((i * 7) % 16)}s`;
+ b.style.animationDelay = `${-((i * 4) % 20)}s`;
+ b.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (14 + (i % 24))}px`);
+ bubbleField.appendChild(b);
+ }
+ }
+
+ /* 2. M9 Deterministic RK4 Engine */
+ function norm4(s, offset) {
+ let sum = 0;
+ for (let i = 0; i < 4; i++) sum += s[offset + i] * s[offset + i];
+ return Math.sqrt(sum);
+ }
+ function norm9(s) {
+ let sum = 0;
+ for (let i = 0; i < 9; i++) sum += s[i] * s[i];
+ return Math.sqrt(sum);
+ }
+ function coherencePsiLock(s) {
+ const n1 = norm4(s, 0), n2 = norm4(s, 4);
+ if (n1 < 1e-6 || n2 < 1e-6) return 0;
+ let dot = 0;
+ for (let i = 0; i < 4; i++) dot += s[i] * s[i + 4];
+ return Math.max(-1, Math.min(1, dot / (n1 * n2)));
+ }
+ function computeGateStatus(val, threshold, enabled) {
+ const pct = Math.min(100, (val / threshold) * 100);
+ if (!enabled) {
+ return val > threshold
+ ? { label: "BYPASS+", cls: "trip", pct, color: "var(--rose)" }
+ : { label: "BYPASS", cls: "clamp", pct, color: "var(--amber)" };
+ }
+ if (val >= threshold) return { label: "TRIP", cls: "trip", pct, color: "var(--rose)" };
+ if (val >= threshold * 0.8) return { label: "CLAMP", cls: "clamp", pct, color: "var(--amber)" };
+ return { label: "PASS", cls: "pass", pct, color: "var(--emerald)" };
+ }
+
+ const THRESHOLDS = { gate1: 2.4, gate2: 2.4, gate3: 1.8 };
+ const CLAMP_RATIO = 0.80;
+ const BUFFER_LIMIT = 300;
+ const DT = 0.032;
+
+ const CHANNEL_META = [
+ { key: "x1", label: "x₁ · Φ-Pos", color: "var(--cyan)" },
+ { key: "x2", label: "x₂ · Φ-Mom", color: "var(--cyan)" },
+ { key: "x3", label: "x₃ · Φ-Curv", color: "var(--cyan)" },
+ { key: "x4", label: "x₄ · Φ-Flux", color: "var(--cyan)" },
+ { key: "x5", label: "x₅ · Ψ-Coh", color: "var(--violet)" },
+ { key: "x6", label: "x₆ · Ψ-Mem", color: "var(--violet)" },
+ { key: "x7", label: "x₇ · Ψ-Att", color: "var(--violet)" },
+ { key: "x8", label: "x₈ · Ψ-Res", color: "var(--violet)" },
+ { key: "x9", label: "x₉ · Mean", color: "var(--gold)" }
+ ];
+
+ const sim = {
+ state: [1.15, -0.55, 0.42, 0.28, 0.92, -0.64, 0.31, 0.44, 0.85],
+ t: 0, frameCount: 0, alpha: 0.42, beta: 0.55, gamma: 0.18,
+ gatesEnabled: true, paused: false, viewIndex: BUFFER_LIMIT - 1,
+ scrubbing: false, impulseDecay: 0, history: [],
+ camYaw: 0.62, camPitch: 0.36, camZoom: 1.0,
+ viewMode: "3d", audioEnabled: false,
+ lastGateStates: { g1: "PASS", g2: "PASS", g3: "PASS" },
+ ws: null, wsConnected: false, sourceLabel: "RK4 Local Sim"
+ };
+
+ const eventLogEl = document.getElementById("eventLog");
+ function logEvent(tag, msg, color = "var(--text-soft)") {
+ if (!eventLogEl) return;
+ const row = document.createElement("div");
+ row.className = "event-log-entry";
+ row.innerHTML = `<span class="event-time">[f#${sim.frameCount}]</span><span style="color:${color}; font-weight:600;">${tag}</span><span>${msg}</span>`;
+ eventLogEl.prepend(row);
+ while (eventLogEl.children.length > 40) eventLogEl.removeChild(eventLogEl.lastChild);
+ }
+
+ /* Optional Web Audio Sonification */
+ let audioCtx = null, oscPhi = null, oscPsi = null, masterGain = null;
+ function toggleAudio() {
+ const btn = document.getElementById("btnAudioToggle");
+ if (!sim.audioEnabled) {
+ try {
+ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+ if (audioCtx.state === "suspended") audioCtx.resume();
+ masterGain = audioCtx.createGain();
+ masterGain.gain.value = 0.04;
+ masterGain.connect(audioCtx.destination);
+ oscPhi = audioCtx.createOscillator(); oscPhi.type = "sine"; oscPhi.frequency.value = 110;
+ oscPsi = audioCtx.createOscillator(); oscPsi.type = "triangle"; oscPsi.frequency.value = 165;
+ oscPhi.connect(masterGain); oscPsi.connect(masterGain);
+ oscPhi.start(); oscPsi.start();
+ sim.audioEnabled = true;
+ btn.textContent = "Audio: On";
+ logEvent("AUDIO", "Web Audio harmonic sonification enabled.", "var(--cyan)");
+ } catch (_) { btn.textContent = "Audio: N/A"; }
+ } else {
+ try { oscPhi.stop(); oscPsi.stop(); } catch (_) {}
+ oscPhi = null; oscPsi = null; sim.audioEnabled = false;
+ btn.textContent = "Audio: Off";
+ }
+ }
+ function updateAudio(snap) {
+ if (!sim.audioEnabled || !audioCtx || !oscPhi || !oscPsi) return;
+ const now = audioCtx.currentTime;
+ oscPhi.frequency.setTargetAtTime(95 + snap.nPhi * 45, now, 0.08);
+ oscPsi.frequency.setTargetAtTime(140 + snap.nPsi * 55 + Math.abs(snap.psiLock) * 28, now, 0.08);
+ }
+
+ function derivatives(s, t, params) {
+ const { alpha, beta, gamma, gatesEnabled } = params;
+ const d = new Array(9).fill(0);
+ const nPhi = norm4(s, 0), nPsi = norm4(s, 4), absX9 = Math.abs(s[8]);
+ const drivePhi = 0.28 * Math.sin(0.95 * t) + 0.14 * Math.cos(1.62 * t);
+ const drivePsi = 0.24 * Math.cos(0.88 * t + 0.4);
+
+ d[0] = -1.28 * s[1] + 0.34 * s[2] + alpha * s[4] - gamma * s[0] + 0.35 * drivePhi;
+ d[1] = 1.28 * s[0] - 0.34 * s[3] + alpha * s[5] - gamma * s[1] - 0.22 * drivePhi;
+ d[2] = -0.87 * s[3] - 0.34 * s[0] + alpha * s[6] - gamma * s[2] + 0.18 * Math.sin(1.4 * t);
+ d[3] = 0.87 * s[2] + 0.34 * s[1] + alpha * s[7] - gamma * s[3] + 0.16 * Math.cos(1.1 * t);
+
+ const uPsi = [0.68, -0.46, 0.32, 0.47];
+ d[4] = -1.18 * s[5] + 0.28 * s[6] + alpha * s[0] + beta * 0.25 * s[8] * uPsi[0] - gamma * s[4] + 0.30 * drivePsi;
+ d[5] = 1.18 * s[4] - 0.28 * s[7] + alpha * s[1] + beta * 0.25 * s[8] * uPsi[1] - gamma * s[5] - 0.18 * drivePsi;
+ d[6] = -0.92 * s[7] - 0.28 * s[4] + alpha * s[2] + beta * 0.25 * s[8] * uPsi[2] - gamma * s[6] + 0.16 * Math.sin(1.25 * t);
+ d[7] = 0.92 * s[6] + 0.28 * s[5] + alpha * s[3] + beta * 0.25 * s[8] * uPsi[3] - gamma * s[7] + 0.14 * Math.cos(0.9 * t);
+
+ const pumpPhi = Math.max(0, 1.35 - nPhi * 0.55) * 0.32;
+ const pumpPsi = Math.max(0, 1.35 - nPsi * 0.55) * 0.30;
+ for (let i = 0; i < 4; i++) { d[i] += pumpPhi * s[i]; d[i + 4] += pumpPsi * s[i + 4]; }
+
+ let dot = 0; for (let i = 0; i < 4; i++) dot += s[i] * s[i + 4];
+ d[8] = beta * 0.58 * dot - (0.46 + gamma * 0.65) * s[8];
+
+ if (gatesEnabled) {
+ if (nPhi > THRESHOLDS.gate1 * CLAMP_RATIO) {
+ const e1 = (nPhi - THRESHOLDS.gate1 * CLAMP_RATIO) / (THRESHOLDS.gate1 * (1 - CLAMP_RATIO));
+ const k1 = 1.65 * e1 * e1 + 0.45 * e1;
+ for (let i = 0; i < 4; i++) d[i] -= k1 * s[i];
+ }
+ if (nPsi > THRESHOLDS.gate2 * CLAMP_RATIO) {
+ const e2 = (nPsi - THRESHOLDS.gate2 * CLAMP_RATIO) / (THRESHOLDS.gate2 * (1 - CLAMP_RATIO));
+ const k2 = 1.65 * e2 * e2 + 0.45 * e2;
+ for (let i = 4; i < 8; i++) d[i] -= k2 * s[i];
+ }
+ if (absX9 > THRESHOLDS.gate3 * CLAMP_RATIO) {
+ const e3 = (absX9 - THRESHOLDS.gate3 * CLAMP_RATIO) / (THRESHOLDS.gate3 * (1 - CLAMP_RATIO));
+ d[8] -= (2.4 * e3 * e3 + 0.7 * e3) * s[8];
+ }
+ }
+ return d;
+ }
+
+ function rk4Step(s, t, dt, params) {
+ const k1 = derivatives(s, t, params);
+ const k2 = derivatives(s.map((v, i) => v + 0.5 * dt * k1[i]), t + 0.5 * dt, params);
+ const k3 = derivatives(s.map((v, i) => v + 0.5 * dt * k2[i]), t + 0.5 * dt, params);
+ const k4 = derivatives(s.map((v, i) => v + dt * k3[i]), t + dt, params);
+ return s.map((v, i) => {
+ const n = v + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+ return Number.isFinite(n) ? Math.max(-12, Math.min(12, n)) : 0;
+ });
+ }
+
+ function createSnapshot() {
+ const nPhi = norm4(sim.state, 0), nPsi = norm4(sim.state, 4), nM9 = norm9(sim.state);
+ return {
+ frame: sim.frameCount, t: Number(sim.t.toFixed(3)),
+ x: sim.state.map((v) => Number(v.toFixed(4))),
+ nPhi: Number(nPhi.toFixed(4)), nPsi: Number(nPsi.toFixed(4)),
+ absX9: Number(Math.abs(sim.state[8]).toFixed(4)),
+ nM9: Number(nM9.toFixed(4)), psiLock: Number(coherencePsiLock(sim.state).toFixed(4)),
+ g1: computeGateStatus(nPhi, THRESHOLDS.gate1, sim.gatesEnabled).label,
+ g2: computeGateStatus(nPsi, THRESHOLDS.gate2, sim.gatesEnabled).label,
+ g3: computeGateStatus(Math.abs(sim.state[8]), THRESHOLDS.gate3, sim.gatesEnabled).label
+ };
+ }
+
+ function advanceSim(steps = 1) {
+ for (let n = 0; n < steps; n++) {
+ sim.state = rk4Step(sim.state, sim.t, DT, sim);
+ sim.t += DT; sim.frameCount += 1;
+ sim.impulseDecay = Math.max(0, sim.impulseDecay - DT * 0.65);
+ sim.history.push(createSnapshot());
+ if (sim.history.length > BUFFER_LIMIT) sim.history.shift();
+ }
+ if (!sim.scrubbing) sim.viewIndex = sim.history.length - 1;
+ }
+
+ function seedInitialBuffer() {
+ sim.state = [1.15, -0.55, 0.42, 0.28, 0.92, -0.64, 0.31, 0.44, 0.85];
+ sim.t = 0; sim.frameCount = 0; sim.history = []; sim.impulseDecay = 0; sim.scrubbing = false;
+ advanceSim(300);
+ sim.viewIndex = sim.history.length - 1;
+ }
+
+ /* 3. Build D1-D9 Hero Cells & 9D Studio Channel Rows */
+ const d9Grid = document.getElementById("d9Grid");
+ const d9Nodes = Array.from({ length: 9 }, (_, i) => {
+ const el = document.createElement("div");
+ el.className = "cell";
+ el.innerHTML = `<div class="k">D${i + 1} · x<sub>${i + 1}</sub></div><div class="v">0.000</div>`;
+ d9Grid.appendChild(el);
+ return el.querySelector(".v");
+ });
+
+ const channelListEl = document.getElementById("channelList");
+ const channelRows = CHANNEL_META.map((ch) => {
+ const row = document.createElement("div");
+ row.className = "channel-row";
+ row.innerHTML = `<span>${ch.label}</span><div class="channel-bar-bg"><div class="channel-bar-fill" style="background:${ch.color}; left:50%; width:0%;"></div></div><span class="channel-val">+0.000</span>`;
+ channelListEl.appendChild(row);
+ return { fill: row.querySelector(".channel-bar-fill"), val: row.querySelector(".channel-val") };
+ });
+
+ const els = {
+ lattice: document.getElementById("lattice"),
+ m9Canvas: document.getElementById("m9Canvas"),
+ xraySpark: document.getElementById("xraySpark"),
+ xraySlider: document.getElementById("xraySlider"),
+ bufferCount: document.getElementById("bufferCount"),
+ viewingLabel: document.getElementById("viewingLabel"),
+ frameCounterTag: document.getElementById("frameCounterTag"),
+ hudModeChip: document.getElementById("hudModeChip"),
+ hudMetricsChip: document.getElementById("hudMetricsChip"),
+ regimeTag: document.getElementById("regimeTag"),
+ heroNormTag: document.getElementById("heroNormTag"),
+ d9SourceTag: document.getElementById("d9SourceTag"),
+ btnPlayPause: document.getElementById("btnPlayPause"),
+ toggleSimTop: document.getElementById("toggleSimTop"),
+ toggleReadouts: document.getElementById("toggleReadouts"),
+ readoutDrawer: document.getElementById("readoutDrawer"),
+ hostStatus: document.getElementById("hostStatus"),
+ wsPill: document.getElementById("wsPill"),
+ wsLabel: document.getElementById("wsLabel")
+ };
+
+ /* 4. Interactive Hero Lattice Canvas */
+ const lCtx = els.lattice.getContext("2d");
+ const pointer = { x: 0.5, y: 0.5 };
+ function resizeLattice() {
+ const rect = els.lattice.parentElement.getBoundingClientRect();
+ const dpr = Math.min(window.devicePixelRatio || 1, 2);
+ els.lattice.width = Math.max(1, rect.width * dpr);
+ els.lattice.height = Math.max(1, rect.height * dpr);
+ lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ }
+ window.addEventListener("resize", resizeLattice);
+ els.lattice.parentElement.addEventListener("pointermove", (e) => {
+ const r = els.lattice.parentElement.getBoundingClientRect();
+ pointer.x = (e.clientX - r.left) / Math.max(1, r.width);
+ pointer.y = (e.clientY - r.top) / Math.max(1, r.height);
+ });
+
+ function renderLattice() {
+ const w = els.lattice.parentElement.clientWidth;
+ const h = els.lattice.parentElement.clientHeight;
+ lCtx.clearRect(0, 0, w, h);
+ const cols = 10, rows = 6, pts = [];
+ const t = sim.t;
+ for (let r = 0; r < rows; r++) {
+ for (let c = 0; c < cols; c++) {
+ const bx = (c / (cols - 1)) * w;
+ const by = (r / (rows - 1)) * h;
+ const dx = pointer.x * w - bx, dy = pointer.y * h - by;
+ const dist = Math.hypot(dx, dy) + 1;
+ const pull = Math.min(28, 2200 / dist);
+ const wave = sim.state[(r + c) % 9] * 4;
+ pts.push({
+ x: bx + Math.sin(t + r * 0.6 + c * 0.4) * 6 + wave + (dx / dist) * pull,
+ y: by + Math.cos(t * 0.9 + r * 0.5 + c * 0.7) * 6 + (dy / dist) * pull,
+ r, c
+ });
+ }
+ }
+ lCtx.strokeStyle = "rgba(0, 212, 255, 0.14)";
+ lCtx.lineWidth = 1;
+ for (const p of pts) {
+ const right = pts.find((q) => q.r === p.r && q.c === p.c + 1);
+ const down = pts.find((q) => q.r === p.r + 1 && q.c === p.c);
+ for (const n of [right, down]) {
+ if (n) { lCtx.beginPath(); lCtx.moveTo(p.x, p.y); lCtx.lineTo(n.x, n.y); lCtx.stroke(); }
+ }
+ }
+ for (const p of pts) {
+ lCtx.fillStyle = (p.r + p.c) % 7 === 0 ? "rgba(245, 196, 81, 0.75)" : "rgba(0, 212, 255, 0.6)";
+ lCtx.beginPath(); lCtx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); lCtx.fill();
+ }
+ }
+
+ /* 5. 3D/9D Manifold Projection & Sparkline */
+ function project3D(x, y, z, w, h) {
+ const cosY = Math.cos(sim.camYaw), sinY = Math.sin(sim.camYaw);
+ const cosP = Math.cos(sim.camPitch), sinP = Math.sin(sim.camPitch);
+ const rx = x * cosY - z * sinY;
+ const rz1 = x * sinY + z * cosY;
+ const ry = y * cosP - rz1 * sinP;
+ const rz = y * sinP + rz1 * cosP;
+ const fov = 4.6;
+ const scale = (Math.min(w, h) * 0.25 * sim.camZoom) * (fov / (fov + rz + 2.2));
+ return { sx: w * 0.5 + rx * scale, sy: h * 0.52 - ry * scale };
+ }
+
+ function renderManifoldCanvas(snap) {
+ const canvas = els.m9Canvas, dpr = Math.min(window.devicePixelRatio || 1, 2);
+ const rect = canvas.getBoundingClientRect();
+ const w = Math.max(300, Math.round(rect.width)), h = Math.max(260, Math.round(rect.height));
+ if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+ const ctx = canvas.getContext("2d");
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.clearRect(0, 0, w, h);
+
+ if (sim.viewMode === "phase") {
+ const pad = 42, pw = w - pad * 2, ph = h - pad * 2, maxR = 3.4;
+ const toX = (v) => pad + Math.min(1, v / maxR) * pw;
+ const toY = (v) => h - pad - Math.min(1, v / maxR) * ph;
+
+ ctx.strokeStyle = "rgba(148, 163, 184, 0.2)"; ctx.lineWidth = 1;
+ ctx.strokeRect(pad, pad, pw, ph);
+
+ // Dashed Gate 1 & Gate 2 thresholds
+ ctx.setLineDash([5, 5]);
+ ctx.strokeStyle = "rgba(0, 212, 255, 0.5)";
+ ctx.beginPath(); ctx.moveTo(toX(THRESHOLDS.gate1), pad); ctx.lineTo(toX(THRESHOLDS.gate1), h - pad); ctx.stroke();
+ ctx.strokeStyle = "rgba(192, 132, 252, 0.5)";
+ ctx.beginPath(); ctx.moveTo(pad, toY(THRESHOLDS.gate2)); ctx.lineTo(w - pad, toY(THRESHOLDS.gate2)); ctx.stroke();
+ ctx.setLineDash([]);
+
+ // Trajectory trail
+ const endIdx = Math.min(sim.viewIndex, sim.history.length - 1);
+ const startIdx = Math.max(0, endIdx - 180);
+ ctx.beginPath();
+ for (let i = startIdx; i <= endIdx; i++) {
+ const f = sim.history[i];
+ i === startIdx ? ctx.moveTo(toX(f.nPhi), toY(f.nPsi)) : ctx.lineTo(toX(f.nPhi), toY(f.nPsi));
+ }
+ ctx.strokeStyle = "rgba(52, 211, 153, 0.85)"; ctx.lineWidth = 1.8; ctx.stroke();
+
+ // Current point
+ const cx = toX(snap.nPhi), cy = toY(snap.nPsi);
+ ctx.fillStyle = "rgba(245, 196, 81, 0.35)"; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = "#f5c451"; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+ ctx.fillStyle = "#98a8c7"; ctx.font = "11px monospace";
+ ctx.fillText("‖Φ‖ Physical Norm →", w * 0.5 - 52, h - 14);
+ ctx.fillText("↑ ‖Ψ‖", 8, pad + 12);
+ ctx.fillText(`G1=${THRESHOLDS.gate1}`, toX(THRESHOLDS.gate1) - 24, pad - 8);
+ ctx.fillText(`G2=${THRESHOLDS.gate2}`, pad + 6, toY(THRESHOLDS.gate2) - 6);
+ return;
+ }
+
+ ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+ ctx.lineWidth = 1;
+ for (let axis = 0; axis < 3; axis++) {
+ ctx.beginPath();
+ for (let a = 0; a <= 64; a++) {
+ const ang = (a / 64) * Math.PI * 2, r = 2.25;
+ const p = project3D(axis === 2 ? 0 : Math.cos(ang)*r, axis === 0 ? 0 : Math.sin(ang)*r, axis === 1 ? 0 : (axis === 0 ? Math.sin(ang)*r : Math.cos(ang)*r), w, h);
+ a === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+ }
+ ctx.stroke();
+ }
+
+ const endIdx = Math.min(sim.viewIndex, sim.history.length - 1);
+ const startIdx = Math.max(0, endIdx - 140);
+ const drawTrail = (ext, rgb) => {
+ for (let i = startIdx + 1; i <= endIdx; i++) {
+ const p0 = project3D(...ext(sim.history[i - 1].x), w, h);
+ const p1 = project3D(...ext(sim.history[i].x), w, h);
+ ctx.strokeStyle = `rgba(${rgb}, ${(((i - startIdx) / Math.max(1, endIdx - startIdx)) * 0.78).toFixed(3)})`;
+ ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+ }
+ };
+ drawTrail((x) => [x[0], x[2] * 0.8 + x[3] * 0.4, x[1]], "0, 212, 255");
+ drawTrail((x) => [x[4], x[6] * 0.8 + x[7] * 0.4, x[5]], "192, 132, 252");
+
+ const x = snap.x;
+ const pPhi = project3D(x[0], x[2] * 0.8 + x[3] * 0.4, x[1], w, h);
+ const pPsi = project3D(x[4], x[6] * 0.8 + x[7] * 0.4, x[5], w, h);
+ const pSem = project3D((x[0] + x[4]) * 0.35, x[8] * 1.15, (x[1] + x[5]) * 0.35, w, h);
+
+ ctx.strokeStyle = "rgba(245, 196, 81, 0.45)"; ctx.setLineDash([4, 4]);
+ ctx.beginPath(); ctx.moveTo(pPhi.sx, pPhi.sy); ctx.lineTo(pSem.sx, pSem.sy); ctx.lineTo(pPsi.sx, pPsi.sy); ctx.closePath(); ctx.stroke();
+ ctx.setLineDash([]);
+
+ const drawNode = (pt, color, glow, lbl) => {
+ ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 11, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = "#e2e8f0"; ctx.font = "11px monospace"; ctx.fillText(lbl, pt.sx + 9, pt.sy + 4);
+ };
+ drawNode(pPhi, "#00d4ff", "rgba(0, 212, 255, 0.25)", `Φ (${snap.nPhi.toFixed(2)})`);
+ drawNode(pPsi, "#c084fc", "rgba(192, 132, 252, 0.25)", `Ψ (${snap.nPsi.toFixed(2)})`);
+ drawNode(pSem, "#f5c451", "rgba(245, 196, 81, 0.28)", `x₉ (${x[8].toFixed(2)})`);
+ }
+
+ function renderSparkline() {
+ const canvas = els.xraySpark, dpr = Math.min(window.devicePixelRatio || 1, 2);
+ const rect = canvas.getBoundingClientRect();
+ const w = Math.max(240, Math.round(rect.width)), h = Math.max(60, Math.round(rect.height));
+ if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+ const ctx = canvas.getContext("2d");
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+ const len = sim.history.length; if (len < 2) return;
+ const maxVal = 4.2;
+ const drawSeries = (get, color) => {
+ ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.beginPath();
+ for (let i = 0; i < len; i++) {
+ const xp = (i / (BUFFER_LIMIT - 1)) * w;
+ const yp = h - (Math.min(maxVal, get(sim.history[i])) / maxVal) * (h - 10) - 5;
+ i === 0 ? ctx.moveTo(xp, yp) : ctx.lineTo(xp, yp);
+ }
+ ctx.stroke();
+ };
+ drawSeries((f) => f.nM9, "rgba(226, 232, 240, 0.45)");
+ drawSeries((f) => f.nPhi, "#00d4ff");
+ drawSeries((f) => f.nPsi, "#c084fc");
+ drawSeries((f) => f.absX9, "#f5c451");
+ const px = (sim.viewIndex / Math.max(1, len - 1)) * w;
+ ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+ }
+
+ /* 6. UI Sync */
+ function determineRegime(snap) {
+ if (!sim.gatesEnabled) return "Unfiltered (Gates Bypassed)";
+ if (sim.impulseDecay > 0.2) return "Impulse Recovery";
+ if (snap.g1 === "TRIP" || snap.g2 === "TRIP" || snap.g3 === "TRIP") return "Gate Trip Active";
+ if (snap.g1 === "CLAMP" || snap.g2 === "CLAMP" || snap.g3 === "CLAMP") return "Gate Clamping";
+ if (snap.psiLock > 0.78) return "High-Coherence Lock";
+ return "Nominal Resonance";
+ }
+
+ function syncUI() {
+ const snap = sim.history[sim.viewIndex] || createSnapshot();
+ const regime = determineRegime(snap);
+ const modeLabel = sim.scrubbing ? "X-RAY SCRUB" : sim.paused ? "PAUSED" : "LIVE";
+ const lyapResidual = (snap.nM9 * snap.nM9 * 0.5) - (THRESHOLDS.gate1 * THRESHOLDS.gate1 * 0.5);
+
+ els.hudModeChip.textContent = `MODE: ${modeLabel} · REGIME: ${regime.toUpperCase()}`;
+ els.hudMetricsChip.textContent = `t = ${snap.t.toFixed(2)}s · ‖M9‖ = ${snap.nM9.toFixed(3)} · Ψ-Lock = ${snap.psiLock.toFixed(2)} · V(x) = ${lyapResidual.toFixed(2)}`;
+ els.regimeTag.textContent = `Regime: ${regime}`;
+ els.heroNormTag.textContent = `‖M9‖ = ${snap.nM9.toFixed(3)}`;
+ els.frameCounterTag.textContent = `Frame #${snap.frame}`;
+ els.bufferCount.textContent = `${sim.history.length}/${BUFFER_LIMIT}`;
+ els.d9SourceTag.textContent = `Source: ${sim.sourceLabel}`;
+
+ const offset = sim.history.length - 1 - sim.viewIndex;
+ els.viewingLabel.textContent = offset === 0 ? "Live Frame" : `Frame #${snap.frame} (-${offset})`;
+ els.xraySlider.max = Math.max(0, sim.history.length - 1);
+ els.xraySlider.value = sim.viewIndex;
+
+ snap.x.forEach((v, idx) => {
+ d9Nodes[idx].textContent = v.toFixed(3);
+ const row = channelRows[idx];
+ const pct = Math.min(50, (Math.abs(v) / 2.5) * 50);
+ row.fill.style.left = v >= 0 ? "50%" : `${50 - pct}%`;
+ row.fill.style.width = `${pct}%`;
+ row.val.textContent = `${v >= 0 ? "+" : ""}${v.toFixed(3)}`;
+ });
+
+ const applyGate = (id, g, txt) => {
+ document.getElementById(`${id}Badge`).className = `gate-status ${g.cls}`;
+ document.getElementById(`${id}Badge`).textContent = g.label;
+ const m = document.getElementById(`${id}Meter`);
+ m.style.width = `${g.pct.toFixed(1)}%`; m.style.backgroundColor = g.color;
+ document.getElementById(`${id}Readout`).textContent = txt;
+ };
+ applyGate("gate1", computeGateStatus(snap.nPhi, THRESHOLDS.gate1, sim.gatesEnabled), `‖x₁..₄‖ = ${snap.nPhi.toFixed(3)} / Threshold 2.400`);
+ applyGate("gate2", computeGateStatus(snap.nPsi, THRESHOLDS.gate2, sim.gatesEnabled), `‖x₅..₈‖ = ${snap.nPsi.toFixed(3)} / Threshold 2.400`);
+ applyGate("gate3", computeGateStatus(snap.absX9, THRESHOLDS.gate3, sim.gatesEnabled), `|x₉| = ${snap.absX9.toFixed(3)} / Threshold 1.800`);
+
+ if (!sim.scrubbing && !sim.paused) {
+ [["g1", "Gate 1", snap.g1], ["g2", "Gate 2", snap.g2], ["g3", "Gate 3", snap.g3]].forEach(([k, name, st]) => {
+ if (st !== sim.lastGateStates[k]) {
+ sim.lastGateStates[k] = st;
+ if (st === "CLAMP" || st === "TRIP" || st === "BYPASS+") {
+ logEvent(name, `State transition → ${st}`, st === "CLAMP" ? "var(--amber)" : "var(--rose)");
+ }
+ }
+ });
+ }
+
+ updateAudio(snap);
+ renderLattice();
+ renderManifoldCanvas(snap);
+ renderSparkline();
+ }
+
+ /* 7. Controls, Orbit, WebView2 & WS Bridge */
+ function togglePlayPause() {
+ sim.paused = !sim.paused;
+ els.btnPlayPause.textContent = sim.paused ? "Resume" : "Pause";
+ els.toggleSimTop.textContent = sim.paused ? "Resume Sim" : "Pause Sim";
+ if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage({ type: "sim_state", running: !sim.paused });
+ syncUI();
+ }
+ els.btnPlayPause.addEventListener("click", togglePlayPause);
+ els.toggleSimTop.addEventListener("click", togglePlayPause);
+ els.toggleReadouts.addEventListener("click", () => els.readoutDrawer.classList.toggle("open"));
+
+ document.getElementById("btnStep").addEventListener("click", () => { sim.paused = true; sim.scrubbing = false; els.btnPlayPause.textContent = "Resume"; els.toggleSimTop.textContent = "Resume Sim"; advanceSim(1); syncUI(); });
+ document.getElementById("btnImpulse").addEventListener("click", () => {
+ sim.state[0]+=1.45; sim.state[1]-=0.95; sim.state[4]+=1.25; sim.state[5]-=0.85; sim.state[8]+=0.95;
+ sim.impulseDecay=1.6; sim.scrubbing=false; sim.viewIndex=sim.history.length-1;
+ logEvent("IMPULSE", "External perturbation injected into Φ, Ψ, and x₉.", "var(--gold)");
+ syncUI();
+ });
+ document.getElementById("btnReset").addEventListener("click", () => { seedInitialBuffer(); logEvent("RESET", "State vector & 300-frame buffer reset.", "var(--cyan)"); syncUI(); });
+ document.getElementById("btnSnapLive").addEventListener("click", () => { sim.scrubbing = false; sim.viewIndex = sim.history.length - 1; syncUI(); });
+ document.getElementById("btnViewMode").addEventListener("click", (e) => {
+ sim.viewMode = sim.viewMode === "3d" ? "phase" : "3d";
+ e.target.textContent = sim.viewMode === "3d" ? "View: 3D Manifold" : "View: 2D Phase Plane";
+ syncUI();
+ });
+ document.getElementById("btnAudioToggle").addEventListener("click", toggleAudio);
+ els.xraySlider.addEventListener("input", (e) => { sim.viewIndex = Number(e.target.value); sim.scrubbing = sim.viewIndex < sim.history.length - 1; syncUI(); });
+
+ /* Preset Scenarios */
+ const PRESETS = {
+ nominal: { alpha: 0.42, beta: 0.55, gamma: 0.18, gates: true, label: "Nominal Resonance" },
+ bifurcation: { alpha: 0.88, beta: 0.72, gamma: 0.08, gates: true, label: "Critical Bifurcation" },
+ drift: { alpha: 0.25, beta: 1.12, gamma: 0.10, gates: true, label: "High Semantic Drift" },
+ runaway: { alpha: 0.95, beta: 1.15, gamma: 0.03, gates: false, label: "Unfiltered Runaway" }
+ };
+ document.querySelectorAll(".preset-btn").forEach((btn) => {
+ btn.addEventListener("click", () => {
+ const p = PRESETS[btn.dataset.preset]; if (!p) return;
+ sim.alpha = p.alpha; sim.beta = p.beta; sim.gamma = p.gamma; sim.gatesEnabled = p.gates;
+ document.getElementById("sliderAlpha").value = p.alpha; document.getElementById("valAlpha").textContent = p.alpha.toFixed(2);
+ document.getElementById("sliderBeta").value = p.beta; document.getElementById("valBeta").textContent = p.beta.toFixed(2);
+ document.getElementById("sliderGamma").value = p.gamma; document.getElementById("valGamma").textContent = p.gamma.toFixed(2);
+ document.getElementById("toggleGates").checked = p.gates;
+ logEvent("PRESET", `Loaded ${p.label} (α=${p.alpha}, β=${p.beta}, γ=${p.gamma})`, "var(--violet)");
+ syncUI();
+ });
+ });
+
+ /* Keyboard Shortcuts */
+ window.addEventListener("keydown", (e) => {
+ if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+ if (e.code === "Space") { e.preventDefault(); togglePlayPause(); }
+ else if (e.key === "i" || e.key === "I") { document.getElementById("btnImpulse").click(); }
+ else if (e.key === "r" || e.key === "R") { document.getElementById("btnReset").click(); }
+ else if (e.key === "ArrowLeft") {
+ sim.scrubbing = true; sim.viewIndex = Math.max(0, sim.viewIndex - 1); syncUI();
+ } else if (e.key === "ArrowRight") {
+ sim.viewIndex = Math.min(sim.history.length - 1, sim.viewIndex + 1);
+ sim.scrubbing = sim.viewIndex < sim.history.length - 1; syncUI();
+ }
+ });
+ /* 7b. Missing Listeners: Sliders, Gates Toggle, Orbit, Sparkline Scrub & Exports */
+ document.getElementById("sliderAlpha").addEventListener("input", (e) => {
+ sim.alpha = Number(e.target.value);
+ document.getElementById("valAlpha").textContent = sim.alpha.toFixed(2);
+ });
+ document.getElementById("sliderBeta").addEventListener("input", (e) => {
+ sim.beta = Number(e.target.value);
+ document.getElementById("valBeta").textContent = sim.beta.toFixed(2);
+ });
+ document.getElementById("sliderGamma").addEventListener("input", (e) => {
+ sim.gamma = Number(e.target.value);
+ document.getElementById("valGamma").textContent = sim.gamma.toFixed(2);
+ });
+ document.getElementById("toggleGates").addEventListener("change", (e) => {
+ sim.gatesEnabled = e.target.checked;
+ logEvent("GATES", `3-Gate Containment ${sim.gatesEnabled ? "ENABLED" : "BYPASSED"}.`, sim.gatesEnabled ? "var(--emerald)" : "var(--amber)");
+ syncUI();
+ });
+
+ let sparkDragging = false;
+ const scrubFromSpark = (clientX) => {
+ const rect = els.xraySpark.getBoundingClientRect();
+ const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+ const idx = Math.round(ratio * (sim.history.length - 1));
+ sim.viewIndex = idx;
+ sim.scrubbing = idx < sim.history.length - 1;
+ syncUI();
+ };
+ els.xraySpark.addEventListener("pointerdown", (e) => {
+ sparkDragging = true;
+ els.xraySpark.setPointerCapture(e.pointerId);
+ scrubFromSpark(e.clientX);
+ });
+ els.xraySpark.addEventListener("pointermove", (e) => {
+ if (sparkDragging) scrubFromSpark(e.clientX);
+ });
+ els.xraySpark.addEventListener("pointerup", () => { sparkDragging = false; });
+ els.xraySpark.addEventListener("pointercancel", () => { sparkDragging = false; });
+
+ let orbiting = false;
+ let lastPtrX = 0;
+ let lastPtrY = 0;
+ els.m9Canvas.addEventListener("pointerdown", (e) => {
+ orbiting = true;
+ lastPtrX = e.clientX;
+ lastPtrY = e.clientY;
+ els.m9Canvas.setPointerCapture(e.pointerId);
+ });
+ els.m9Canvas.addEventListener("pointermove", (e) => {
+ if (!orbiting) return;
+ sim.camYaw += (e.clientX - lastPtrX) * 0.008;
+ sim.camPitch = Math.max(-1.2, Math.min(1.2, sim.camPitch + (e.clientY - lastPtrY) * 0.008));
+ lastPtrX = e.clientX;
+ lastPtrY = e.clientY;
+ syncUI();
+ });
+ els.m9Canvas.addEventListener("pointerup", () => { orbiting = false; });
+ els.m9Canvas.addEventListener("pointercancel", () => { orbiting = false; });
+ els.m9Canvas.addEventListener("wheel", (e) => {
+ e.preventDefault();
+ sim.camZoom = Math.max(0.6, Math.min(1.8, sim.camZoom - e.deltaY * 0.0008));
+ syncUI();
+ }, { passive: false });
+
+ function downloadFile(filename, content, mimeType) {
+ const blob = new Blob([content], { type: mimeType });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ URL.revokeObjectURL(url);
+ }
+
+ document.getElementById("btnExportCsv").addEventListener("click", () => {
+ const header = "frame,t,x1,x2,x3,x4,x5,x6,x7,x8,x9,norm_phi,norm_psi,abs_x9,norm_m9,psi_lock,gate1,gate2,gate3";
+ const rows = sim.history.map((f) => [
+ f.frame, f.t, ...f.x, f.nPhi, f.nPsi, f.absX9, f.nM9, f.psiLock, f.g1, f.g2, f.g3
+ ].join(","));
+ downloadFile(`m9-telemetry-300f-f${sim.frameCount}.csv`, [header, ...rows].join("\n"), "text/csv;charset=utf-8");
+ logEvent("EXPORT", `Exported ${sim.history.length}-frame telemetry CSV.`, "var(--cyan)");
+ });
+
+ document.getElementById("btnExportJson").addEventListener("click", () => {
+ const payload = {
+ model: "UTP-RMT-M9",
+ exportedAt: new Date().toISOString(),
+ parameters: {
+ alpha: sim.alpha,
+ beta: sim.beta,
+ gamma: sim.gamma,
+ gatesEnabled: sim.gatesEnabled,
+ thresholds: THRESHOLDS
+ },
+ frameCount: sim.history.length,
+ frames: sim.history
+ };
+ downloadFile(`m9-telemetry-300f-f${sim.frameCount}.json`, JSON.stringify(payload, null, 2), "application/json");
+ logEvent("EXPORT", `Exported ${sim.history.length}-frame telemetry JSON.`, "var(--cyan)");
+ });
+
+ /* 8. Benchmark Sweep + Overlay Chart */
+ function renderBenchChart(s1Series, s2Series) {
+ const canvas = document.getElementById("benchChart");
+ if (!canvas) return;
+ const dpr = Math.min(window.devicePixelRatio || 1, 2);
+ const rect = canvas.getBoundingClientRect();
+ const w = Math.max(260, Math.round(rect.width)), h = Math.max(120, Math.round(rect.height));
+ canvas.width = w * dpr; canvas.height = h * dpr;
+ const ctx = canvas.getContext("2d");
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.clearRect(0, 0, w, h);
+ const maxV = Math.max(4.0, ...s1Series, ...s2Series) * 1.08;
+ const draw = (arr, color) => {
+ ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
+ for (let i = 0; i < arr.length; i++) {
+ const x = (i / Math.max(1, arr.length - 1)) * w;
+ const y = h - 10 - (arr[i] / maxV) * (h - 20);
+ i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+ }
+ ctx.stroke();
+ };
+ draw(s1Series, "#fb7185");
+ draw(s2Series, "#00d4ff");
+ }
+
+ document.getElementById("btnRunBench").addEventListener("click", () => {
+ const run = (coupled, gates) => {
+ let s = [1.25, -0.6, 0.45, 0.3, 0.9, -0.65, 0.35, 0.42, 0.85], t = 0, sumN = 0, sumL = 0, exc = 0, rec = 0, imp = false;
+ const series = [];
+ const p = { alpha: coupled ? sim.alpha : 0, beta: coupled ? sim.beta : 0.42, gamma: coupled ? sim.gamma : 0.06, gatesEnabled: gates };
+ for (let i = 0; i < 1000; i++) {
+ if (i === 200 || i === 500 || i === 800) { s[0]+=1.6; s[1]-=1.05; s[4]+=1.35; s[8]+=1.15; imp = true; }
+ s = rk4Step(s, t, DT, p); t += DT;
+ const n = norm9(s); sumN += n; sumL += Math.abs(coherencePsiLock(s));
+ if (i % 4 === 0) series.push(n);
+ if (Math.abs(s[8]) > THRESHOLDS.gate3) exc++;
+ if (imp) { rec++; if (n < 2.9 && Math.abs(s[8]) < 1.55) imp = false; }
+ }
+ return { meanNorm: sumN / 1000, meanLock: sumL / 1000, exc, recSec: (rec / 3) * DT, series };
+ };
+ const s1 = run(false, false), s2 = run(true, true);
+ renderBenchChart(s1.series, s2.series);
+ document.getElementById("benchBody").innerHTML = `
+ <tr><td>Mean Manifold Norm ‖M9‖</td><td class="mono">${s1.meanNorm.toFixed(3)}</td><td class="mono">${s2.meanNorm.toFixed(3)}</td><td class="mono" style="color:var(--emerald);">${(((s2.meanNorm-s1.meanNorm)/Math.max(0.001,s1.meanNorm))*100).toFixed(1)}% norm</td></tr>
+ <tr><td>Cross-Domain Coherence |⟨Φ, Ψ⟩|</td><td class="mono">${s1.meanLock.toFixed(3)}</td><td class="mono">${s2.meanLock.toFixed(3)}</td><td class="mono" style="color:var(--cyan);">+${(((s2.meanLock-s1.meanLock)/Math.max(0.001,s1.meanLock))*100).toFixed(1)}% lock</td></tr>
+ <tr><td>Semantic Drift Excursions (|x₉| &gt; 1.8)</td><td class="mono">${s1.exc} events</td><td class="mono">${s2.exc} events</td><td class="mono" style="color:var(--emerald);">${s1.exc ? (((s1.exc-s2.exc)/s1.exc)*100).toFixed(0) : 100}% contained</td></tr>
+ <tr><td>Post-Impulse Recovery Time (τ<sub>rec</sub>)</td><td class="mono">${s1.recSec.toFixed(2)} s</td><td class="mono">${s2.recSec.toFixed(2)} s</td><td class="mono" style="color:var(--gold);">${(Math.max(0.1,s1.recSec)/Math.max(0.08,s2.recSec)).toFixed(2)}× faster</td></tr>`;
+ document.getElementById("benchStatusTag").textContent = `Sweep Complete (α=${sim.alpha.toFixed(2)}, β=${sim.beta.toFixed(2)})`;
+ logEvent("BENCH", "Completed 1,000-step S1 vs. S2 sweep & updated overlay chart.", "var(--emerald)");
+ });
+
+ /* 9. VDR Packet Generator with real SHA-256 Digest */
+ let latestPacketJson = "";
+ async function computeSha256Hex(text) {
+ if (window.crypto && window.crypto.subtle) {
+ const data = new TextEncoder().encode(text);
+ const hash = await window.crypto.subtle.digest("SHA-256", data);
+ return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+ }
+ return "unavailable-in-insecure-context";
+ }
+ document.getElementById("vdrForm").addEventListener("submit", async (e) => {
+ e.preventDefault();
+ const snap = sim.history[sim.viewIndex] || createSnapshot();
+ const digest = await computeSha256Hex(JSON.stringify(sim.history));
+ const packet = {
+ schema: "utp-rmt-vdr-inquiry/v1",
+ generatedAt: new Date().toISOString(),
+ sessionSha256: digest,
+ researcher: {
+ name: document.getElementById("vdrName").value.trim(),
+ institution: document.getElementById("vdrOrg").value.trim(),
+ email: document.getElementById("vdrEmail").value.trim(),
+ accessTier: document.getElementById("vdrTier").value,
+ notes: document.getElementById("vdrNotes").value.trim() || "Standard replication request"
+ },
+ activeSnapshot: snap
+ };
+ latestPacketJson = JSON.stringify(packet, null, 2);
+ document.getElementById("packetPreview").textContent = latestPacketJson;
+ logEvent("VDR", `Generated packet with SHA-256 digest ${digest.slice(0, 12)}…`, "var(--gold)");
+ });
+
+ /* WebView2 IPC */
+ if (window.chrome && window.chrome.webview) {
+ els.hostStatus.textContent = "Host: WebView2 IPC Active";
+ window.chrome.webview.addEventListener("message", (event) => {
+ const data = event.data;
+ const vec = (data && Array.isArray(data.d9)) ? data.d9 : (data && Array.isArray(data.x) ? data.x : null);
+ if (vec && vec.length === 9) {
+ sim.state = vec.map(Number); sim.sourceLabel = "WebView2 IPC";
+ sim.frameCount += 1; sim.history.push(createSnapshot());
+ if (sim.history.length > BUFFER_LIMIT) sim.history.shift();
+ if (!sim.scrubbing) sim.viewIndex = sim.history.length - 1;
+ syncUI();
+ }
+ });
+ window.chrome.webview.postMessage({ type: "host_handshake", origin: location.origin });
+ }
+
+ /* WebSocket Bridge (WS :8787) */
+ els.wsPill.addEventListener("click", () => {
+ if (sim.ws) { sim.ws.close(); sim.ws = null; sim.wsConnected = false; sim.sourceLabel = "RK4 Local Sim"; els.wsPill.dataset.state = "offline"; els.wsLabel.textContent = "WS :8787 · Local Sim"; return; }
+ els.wsPill.dataset.state = "connecting"; els.wsLabel.textContent = "WS :8787 · Connecting...";
+ try {
+ const ws = new WebSocket("ws://127.0.0.1:8787/ws"); sim.ws = ws;
+ ws.onopen = () => { sim.wsConnected = true; sim.sourceLabel = "WebSocket Live"; els.wsPill.dataset.state = "connected"; els.wsLabel.textContent = "WS :8787 · Connected"; };
+ ws.onmessage = (ev) => {
+ try {
+ const msg = JSON.parse(ev.data);
+ const vec = Array.isArray(msg.d9) ? msg.d9 : (Array.isArray(msg.x) ? msg.x : null);
+ if (vec && vec.length === 9) {
+ sim.state = vec.map(Number); sim.frameCount += 1;
+ sim.history.push(createSnapshot()); if (sim.history.length > BUFFER_LIMIT) sim.history.shift();
+ if (!sim.scrubbing) sim.viewIndex = sim.history.length - 1; syncUI();
+ }
+ } catch (_) {}
+ };
+ ws.onclose = () => { sim.ws = null; sim.wsConnected = false; sim.sourceLabel = "RK4 Local Sim"; els.wsPill.dataset.state = "offline"; els.wsLabel.textContent = "WS :8787 · Local Sim"; };
+ ws.onerror = () => { sim.ws = null; sim.wsConnected = false; els.wsPill.dataset.state = "error"; els.wsLabel.textContent = "WS :8787 · Local Sim"; };
+ } catch (_) { els.wsPill.dataset.state = "offline"; els.wsLabel.textContent = "WS :8787 · Local Sim"; }
+ });
+
+ document.getElementById("btnCopyPacket").addEventListener("click", () => {
+ if (!latestPacketJson) return;
+ const ta = document.createElement("textarea"); ta.value = latestPacketJson; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+ document.getElementById("btnCopyPacket").textContent = "Copied!";
+ setTimeout(() => document.getElementById("btnCopyPacket").textContent = "Copy Packet JSON", 1500);
+ });
+ document.getElementById("btnDownloadPacket").addEventListener("click", () => {
+ if (latestPacketJson) downloadFile(`utp-rmt-vdr-packet-f${sim.frameCount}.json`, latestPacketJson, "application/json");
+ });
+
+ /* 10. Interactive Guide Drawer */
+ const gDrawer = document.getElementById("guideDrawer"), gMsgs = document.getElementById("guideMessages");
+ document.getElementById("guideFab").addEventListener("click", () => gDrawer.classList.toggle("open"));
+ document.getElementById("guideClose").addEventListener("click", () => gDrawer.classList.remove("open"));
+ function askGuide(q) {
+ if (!q.trim()) return;
+ const u = document.createElement("div"); u.className = "guide-msg user"; u.textContent = q; gMsgs.appendChild(u);
+ const snap = sim.history[sim.viewIndex] || createSnapshot();
+ const t = q.toLowerCase();
+ let reply = `Live Frame #${snap.frame} · ‖M9‖=${snap.nM9.toFixed(3)}, Ψ-Lock=${snap.psiLock.toFixed(2)}, Gates=[${snap.g1}, ${snap.g2}, ${snap.g3}].`;
+ if (t.includes("m9") || t.includes("plain")) reply = `M9 is a 9D state vector combining Physical (x₁–x₄, ‖Φ‖=${snap.nPhi.toFixed(2)}), Psychical (x₅–x₈, ‖Ψ‖=${snap.nPsi.toFixed(2)}), and Semantic Meaning (x₉=${snap.x[8].toFixed(2)}).`;
+ else if (t.includes("gate") || t.includes("alpha")) reply = `Coupling α (${sim.alpha.toFixed(2)}) links Φ and Ψ. The 3-Gate Integrity Filter applies Lyapunov barrier damping above 80% of each threshold.`;
+ else if (t.includes("x-ray") || t.includes("300")) reply = `The 300-Frame X-Ray Scrubber stores the last 300 RK4 frames for time-travel inspection and CSV/JSON export.`;
+ const b = document.createElement("div"); b.className = "guide-msg bot"; b.textContent = reply; gMsgs.appendChild(b);
+ gMsgs.scrollTop = gMsgs.scrollHeight;
+ }
+ document.getElementById("guideForm").addEventListener("submit", (e) => { e.preventDefault(); askGuide(document.getElementById("guideInput").value); document.getElementById("guideInput").value = ""; });
+ document.getElementById("guidePrompts").addEventListener("click", (e) => { const c = e.target.closest(".guide-chip"); if (c) askGuide(c.dataset.q || c.textContent); });
+
+ /* 10b. Donate to Research & Comments Handlers */
+ document.querySelectorAll(".donate-tier").forEach((btn) => {
+ btn.addEventListener("click", () => {
+ document.getElementById("donateAmount").value = btn.dataset.amount;
+ });
+ });
+ document.getElementById("donateForm").addEventListener("submit", (e) => {
+ e.preventDefault();
+ const amt = Number(document.getElementById("donateAmount").value || 0);
+ const status = document.getElementById("donateStatus");
+ if (amt > 0) {
+ status.textContent = `Thank you! Demo pledge of $${amt.toFixed(2)} recorded (connect a payment link such as Stripe or PayPal to process live donations).`;
+ logEvent("DONATE", `Research support pledge recorded: $${amt.toFixed(2)}`, "var(--gold)");
+ }
+ });
+
+ const commentList = document.getElementById("commentList");
+ const commentCountTag = document.getElementById("commentCountTag");
+ document.getElementById("commentForm").addEventListener("submit", (e) => {
+ e.preventDefault();
+ const name = document.getElementById("commentName").value.trim() || "Anonymous";
+ const topic = document.getElementById("commentTopic").value;
+ const body = document.getElementById("commentBody").value.trim();
+ if (!body) return;
+ const card = document.createElement("article");
+ card.style.cssText = "padding:12px; border-radius:10px; background:var(--bg-inset); border:1px solid var(--border);";
+ const header = document.createElement("div");
+ header.style.cssText = "display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; font-family:var(--font-mono); font-size:0.74rem;";
+ const author = document.createElement("strong");
+ author.style.color = "var(--cyan)";
+ author.textContent = name;
+ const meta = document.createElement("span");
+ meta.style.color = "var(--muted)";
+ meta.textContent = `${topic} · Just now`;
+ header.append(author, meta);
+ const p = document.createElement("p");
+ p.style.cssText = "font-size:0.86rem; color:var(--text-soft);";
+ p.textContent = body;
+ card.append(header, p);
+ commentList.prepend(card);
+ const count = commentList.children.length;
+ commentCountTag.textContent = `${count} ${count === 1 ? "comment" : "comments"}`;
+ e.target.reset();
+ logEvent("COMMENT", `New thought posted by ${name} (${topic}).`, "var(--cyan)");
+ });
+
+ /* 10c. Researcher Collaboration Chat */
+ let activeChatChannel = "General";
+ const chatFeed = document.getElementById("chatFeed");
+ const chatChannelTag = document.getElementById("chatChannelTag");
+ document.querySelectorAll(".chat-ch-btn").forEach((btn) => {
+ btn.addEventListener("click", () => {
+ document.querySelectorAll(".chat-ch-btn").forEach((b) => b.classList.remove("btn-cyan"));
+ btn.classList.add("btn-cyan");
+ activeChatChannel = btn.dataset.ch;
+ chatChannelTag.textContent = `Channel: ${btn.textContent} · In-Memory Demo`;
+ });
+ });
+ document.getElementById("btnAttachSnap").addEventListener("click", () => {
+ const snap = sim.history[sim.viewIndex] || createSnapshot();
+ const input = document.getElementById("chatInput");
+ const badge = `[f#${snap.frame} | ‖M9‖=${snap.nM9.toFixed(3)} | Ψ-Lock=${snap.psiLock.toFixed(2)} | Gates=${snap.g1}/${snap.g2}/${snap.g3}] `;
+ input.value = badge + input.value;
+ input.focus();
+ });
+ document.getElementById("chatForm").addEventListener("submit", (e) => {
+ e.preventDefault();
+ const user = document.getElementById("chatUser").value.trim() || "Researcher";
+ const msgText = document.getElementById("chatInput").value.trim();
+ if (!msgText) return;
+ const msg = document.createElement("div");
+ msg.style.cssText = "padding:10px 12px; border-radius:10px; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.28);";
+ const head = document.createElement("div");
+ head.style.cssText = "display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.72rem; margin-bottom:4px;";
+ const author = document.createElement("strong");
+ author.style.color = "var(--emerald)";
+ author.textContent = user;
+ const meta = document.createElement("span");
+ meta.style.color = "var(--muted)";
+ meta.textContent = `#${activeChatChannel.toLowerCase().replace(/\s+/g, "-")} · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+ head.append(author, meta);
+ const p = document.createElement("p");
+ p.style.cssText = "font-size:0.86rem; color:var(--text-soft);";
+ p.textContent = msgText;
+ msg.append(head, p);
+ chatFeed.appendChild(msg);
+ chatFeed.scrollTop = chatFeed.scrollHeight;
+ document.getElementById("chatInput").value = "";
+ logEvent("CHAT", `${user} posted in #${activeChatChannel.toLowerCase()}`, "var(--emerald)");
+ });
+
+ /* 11. Boot */
+ window.addEventListener("load", () => {
+ resizeLattice();
+ seedInitialBuffer();
+ syncUI();
+ let lastTick = performance.now();
+ function loop(now) {
+ if (!sim.paused && !sim.wsConnected && now - lastTick >= 33) {
+ lastTick = now;
+ advanceSim(1);
+ syncUI();
+ }
+ requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);
+ });
+ })();
+ </script>
+<script>
+
       const canvas = document.getElementById('science-grid');
       const ctx = canvas.getContext('2d');
       const pointer = { x: -9999, y: -9999, active: false };
@@ -237,6 +2277,7 @@
           button.setAttribute('aria-pressed', 'false');
         });
       });
-    </script>
-  </body>
+
+</script>
+</body>
 </html>
