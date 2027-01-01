@@ -1285,7 +1285,16 @@
  if (!eventLogEl) return;
  const row = document.createElement("div");
  row.className = "event-log-entry";
- row.innerHTML = `<span class="event-time">[f#${sim.frameCount}]</span><span style="color:${color}; font-weight:600;">${tag}</span><span>${msg}</span>`;
+ const time = document.createElement("span");
+ time.className = "event-time";
+ time.textContent = `[f#${sim.frameCount}]`;
+ const label = document.createElement("span");
+ label.style.color = color;
+ label.style.fontWeight = "600";
+ label.textContent = tag;
+ const details = document.createElement("span");
+ details.textContent = msg;
+ row.append(time, label, details);
  eventLogEl.prepend(row);
  while (eventLogEl.children.length > 40) eventLogEl.removeChild(eventLogEl.lastChild);
  }
